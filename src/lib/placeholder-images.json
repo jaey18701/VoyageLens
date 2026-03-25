@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bali",
+      "description": "Stunning sunset in Bali",
+      "imageUrl": "https://picsum.photos/seed/travel1/1200/800",
+      "imageHint": "bali sunset"
+    },
+    {
+      "id": "hero-paris",
+      "description": "Eiffel Tower at night",
+      "imageUrl": "https://picsum.photos/seed/travel2/1200/800",
+      "imageHint": "paris eiffel"
+    },
+    {
+      "id": "hero-tokyo",
+      "description": "Shibuya Crossing neon lights",
+      "imageUrl": "https://picsum.photos/seed/travel3/1200/800",
+      "imageHint": "tokyo shibuya"
+    },
+    {
+      "id": "user-avatar-1",
+      "description": "Professional traveler portrait",
+      "imageUrl": "https://picsum.photos/seed/user1/400/400",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-avatar-2",
+      "description": "Adventurer portrait",
+      "imageUrl": "https://picsum.photos/seed/user2/400/400",
+      "imageHint": "person smiling"
+    }
+  ]
 }
