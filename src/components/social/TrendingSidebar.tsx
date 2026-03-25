@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { TrendingUp, UserPlus } from "lucide-react"
+import { LocationAssistant } from "./LocationAssistant"
 
 export function TrendingSidebar() {
   const trendingLocations = [
@@ -19,7 +20,9 @@ export function TrendingSidebar() {
   ]
 
   return (
-    <div className="hidden xl:flex flex-col space-y-6 w-80 fixed right-4 top-20">
+    <div className="hidden xl:flex flex-col space-y-6 w-80 fixed right-4 top-20 overflow-y-auto max-h-[calc(100vh-6rem)] pb-8 pr-2">
+      <LocationAssistant />
+
       <Card className="border-none shadow-sm bg-white">
         <CardHeader className="p-4 pb-2">
           <CardTitle className="text-sm font-headline flex items-center">

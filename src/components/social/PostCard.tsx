@@ -2,11 +2,12 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { Heart, MessageCircle, Share2, MapPin, MoreHorizontal, Star, Repeat2 } from "lucide-react"
+import { Heart, MessageCircle, Share2, MapPin, MoreHorizontal, Star, Repeat2, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 interface PostCardProps {
@@ -44,9 +45,19 @@ export function PostCard({ user, location, caption, imageUrl, likes, comments, r
           </Avatar>
           <div className="flex flex-col">
             <span className="font-semibold text-sm leading-tight hover:underline cursor-pointer">{user.name}</span>
-            <div className="flex items-center text-xs text-muted-foreground">
+            <div className="flex items-center text-xs text-muted-foreground mt-0.5">
               <MapPin className="h-3 w-3 mr-1 text-primary" />
               <span>{location}</span>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <CheckCircle2 className="h-3 w-3 ml-1.5 text-secondary fill-secondary/10" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="text-xs">Verified Location Stamp</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </div>
         </div>
