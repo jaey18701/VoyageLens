@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Compass, Home, PlusCircle, Search, User, Bell } from "lucide-react"
+import { Compass, Home, PlusCircle, Search, User, Bell, MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -28,15 +28,18 @@ export function Navbar() {
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 md:space-x-4">
+        <div className="flex items-center space-x-1 md:space-x-4">
           <Button variant="ghost" size="icon" asChild className="hidden sm:flex">
             <Link href="/"><Home className="h-5 w-5" /></Link>
           </Button>
           <Button variant="ghost" size="icon" asChild className="hidden sm:flex">
             <Link href="/explore"><Compass className="h-5 w-5" /></Link>
           </Button>
-          <Button variant="ghost" size="icon" className="hidden sm:flex">
-            <Bell className="h-5 w-5" />
+          <Button variant="ghost" size="icon" asChild className="flex">
+            <Link href="/messages"><MessageSquare className="h-5 w-5" /></Link>
+          </Button>
+          <Button variant="ghost" size="icon" asChild className="flex">
+            <Link href="/notifications"><Bell className="h-5 w-5" /></Link>
           </Button>
           <Button variant="default" className="bg-primary hover:bg-primary/90 hidden sm:flex space-x-2">
             <PlusCircle className="h-5 w-5" />
@@ -44,7 +47,7 @@ export function Navbar() {
           </Button>
           
           <Link href="/profile">
-            <Avatar className="h-9 w-9 border-2 border-primary/10 hover:border-primary/50 transition-colors">
+            <Avatar className="h-9 w-9 border-2 border-primary/10 hover:border-primary/50 transition-colors ml-2">
               <AvatarImage src={avatar?.imageUrl} alt="User" />
               <AvatarFallback>VL</AvatarFallback>
             </Avatar>
