@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Search, MapPin, Star, Compass, Palmtree, Mountain, Building2, Utensils, Camera } from "lucide-react"
 import Image from "next/image"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog"
+import { LocationAssistant } from "@/components/social/LocationAssistant"
 
 export default function ExplorePage() {
   const categories = [
@@ -172,9 +174,22 @@ export default function ExplorePage() {
                 <p className="text-muted-foreground max-w-md mx-auto">
                   Let our AI Travel Assistant recommend the perfect spot based on your current vibe.
                 </p>
-                <Button className="bg-primary hover:bg-primary/90 px-8">
-                  Open AI Guide
-                </Button>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button className="bg-primary hover:bg-primary/90 px-8">
+                      Open AI Guide
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>AI Travel Assistant</DialogTitle>
+                      <DialogDescription>
+                        Share your mood and preferred activities for personalized suggestions.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <LocationAssistant />
+                  </DialogContent>
+                </Dialog>
               </section>
             </div>
           </div>

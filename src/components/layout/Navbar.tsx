@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { CreatePost } from "@/components/social/CreatePost"
 
 export function Navbar() {
   const avatar = PlaceHolderImages.find(img => img.id === 'user-avatar-1');
@@ -41,10 +43,23 @@ export function Navbar() {
           <Button variant="ghost" size="icon" asChild className="flex">
             <Link href="/notifications"><Bell className="h-5 w-5" /></Link>
           </Button>
-          <Button variant="default" className="bg-primary hover:bg-primary/90 hidden sm:flex space-x-2">
-            <PlusCircle className="h-5 w-5" />
-            <span>Post</span>
-          </Button>
+          
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="default" className="bg-primary hover:bg-primary/90 hidden sm:flex space-x-2">
+                <PlusCircle className="h-5 w-5" />
+                <span>Post</span>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-xl p-0 overflow-hidden border-none">
+              <DialogHeader className="p-4 border-b bg-muted/30">
+                <DialogTitle>Create Post</DialogTitle>
+              </DialogHeader>
+              <div className="p-4">
+                <CreatePost />
+              </div>
+            </DialogContent>
+          </Dialog>
           
           <Link href="/profile">
             <Avatar className="h-9 w-9 border-2 border-primary/10 hover:border-primary/50 transition-colors ml-2">
