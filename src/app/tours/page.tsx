@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Search, MapPin, Star, ShieldCheck, Languages, Calendar, MessageSquareQuote } from "lucide-react"
+import { Search, MapPin, Star, ShieldCheck, Languages, Calendar, MessageSquareQuote, UserPlus } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import Link from "next/link"
 
 export default function ToursPage() {
   const guides = [
@@ -69,17 +70,25 @@ export default function ToursPage() {
           </div>
 
           <div className="flex-1 space-y-8 lg:ml-64">
-            <div className="space-y-4">
-              <h1 className="text-3xl font-headline font-bold">Book a Local Tour Guide</h1>
-              <p className="text-muted-foreground">Connect with verified locals for authentic experiences and real ratings.</p>
-              
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Search location (e.g. Rome, Tokyo)..." className="pl-10 h-11" />
-                </div>
-                <Button className="bg-primary h-11 px-8">Find Guides</Button>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="space-y-2">
+                <h1 className="text-3xl font-headline font-bold">Book a Local Tour Guide</h1>
+                <p className="text-muted-foreground">Connect with verified locals for authentic experiences and real ratings.</p>
               </div>
+              <Button className="bg-secondary hover:bg-secondary/90 text-white font-bold" asChild>
+                <Link href="/tours/register">
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Become a Guide
+                </Link>
+              </Button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search location (e.g. Rome, Tokyo)..." className="pl-10 h-11" />
+              </div>
+              <Button className="bg-primary h-11 px-8 font-bold">Find Guides</Button>
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

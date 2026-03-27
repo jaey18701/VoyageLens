@@ -1,17 +1,26 @@
-
 "use client"
 
 import Link from "next/link"
-import { Home, Compass, MessageSquare, Heart, Settings, LogOut, TrendingUp, Radar, UserCheck, HelpCircle } from "lucide-react"
+import { Home, Compass, MessageSquare, Heart, Settings, LogOut, TrendingUp, Radar, UserCheck, HelpCircle, HeartPulse, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useUser, useDoc, useMemoFirebase } from "@/firebase"
+import { doc } from "firebase/firestore"
+import { useFirebase } from "@/firebase/provider"
 
 export function SidebarNav() {
+  const { user } = useUser()
+  const { firestore } = useFirebase()
+  
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "userProfiles", user.uid) : null, [user, firestore])
+  const { data: profile } = useDoc(profileRef)
+
   const menuItems = [
     { icon: Home, label: "Home", href: "/" },
     { icon: Compass, label: "Explore", href: "/explore" },
     { icon: TrendingUp, label: "Trending", href: "/trending" },
     { icon: Radar, label: "Find Me", href: "/nearby" },
     { icon: UserCheck, label: "Book Guide", href: "/tours" },
+    { icon: HeartPulse, label: "Travel Insurance", href: "/insurance" },
     { icon: MessageSquare, label: "Messages", href: "/messages" },
     { icon: Heart, label: "Notifications", href: "/notifications" },
     { icon: HelpCircle, label: "Help Center", href: "/help" },
@@ -37,11 +46,18 @@ export function SidebarNav() {
       </div>
 
       <div className="mt-auto space-y-4 pt-4 border-t border-muted/50">
-        <div className="bg-primary/5 p-4 rounded-xl space-y-2">
-          <h4 className="text-sm font-headline font-semibold text-primary">Upgrade to Pro</h4>
-          <p className="text-xs text-muted-foreground leading-relaxed">Unlock advanced map features and longer vlogs.</p>
-          <Button size="sm" className="w-full bg-primary hover:bg-primary/90 text-xs">Learn More</Button>
-        </div>
+        {!profile?.isPremium && (
+          <div className="bg-amber-50 p-4 rounded-xl space-y-2 border border-amber-100">
+            <h4 className="text-sm font-headline font-semibold text-amber-600 flex items-center">
+              <Sparkles className="h-4 w-4 mr-2" />
+              Upgrade to Premium
+            </h4>
+            <p className="text-[10px] text-muted-foreground leading-relaxed">Unlock the AI Translator, Insurance Marketplace, and advanced maps.</p>
+            <Button size="sm" className="w-full bg-amber-500 hover:bg-amber-600 text-[10px] h-8 font-bold" asChild>
+              <Link href="/premium">Learn More</Link>
+            </Button>
+          </div>
+        )}
         
         <Button variant="ghost" className="w-full justify-start space-x-4 px-4 h-12 text-destructive hover:bg-destructive/5 hover:text-destructive">
           <LogOut className="h-5 w-5" />

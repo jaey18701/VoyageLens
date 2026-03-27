@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -11,12 +10,13 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { doc, collection, query, where } from "firebase/firestore";
-import { Calendar, MapPin, Shield, User as UserIcon, Navigation } from "lucide-react";
+import { Calendar, MapPin, Shield, User as UserIcon, Navigation, Radar, ShieldCheck, Sparkles, CreditCard, HeartPulse } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { format } from "date-fns";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useFirebase } from '@/firebase/provider';
 import { toast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 export default function ProfilePage() {
   const { user } = useUser();
@@ -104,12 +104,22 @@ export default function ProfilePage() {
       <main className="flex-1 container max-w-5xl mx-auto py-8 px-4">
         <div className="space-y-8">
           <section className="flex flex-col md:flex-row items-center md:items-start gap-6">
-            <Avatar className="h-32 w-32 border-4 border-white shadow-xl">
-              <AvatarImage src={profile?.profilePictureUrl || avatar?.imageUrl} />
-              <AvatarFallback>{profile?.username?.[0] || 'U'}</AvatarFallback>
-            </Avatar>
+            <div className="relative">
+              <Avatar className="h-32 w-32 border-4 border-white shadow-xl">
+                <AvatarImage src={profile?.profilePictureUrl || avatar?.imageUrl} />
+                <AvatarFallback>{profile?.username?.[0] || 'U'}</AvatarFallback>
+              </Avatar>
+              {profile?.isPremium && (
+                <div className="absolute bottom-0 right-0 bg-amber-400 p-2 rounded-full border-2 border-white shadow-lg">
+                  <Sparkles className="h-5 w-5 text-white" />
+                </div>
+              )}
+            </div>
             <div className="flex-1 text-center md:text-left space-y-2">
-              <h1 className="text-3xl font-bold">{profile?.username || "Adventurer"}</h1>
+              <div className="flex items-center justify-center md:justify-start gap-2">
+                <h1 className="text-3xl font-bold">{profile?.username || "Adventurer"}</h1>
+                {profile?.isPremium && <span className="text-xs font-bold bg-amber-100 text-amber-600 px-2 py-0.5 rounded-full uppercase tracking-wider">Premium</span>}
+              </div>
               <p className="text-muted-foreground max-w-lg">
                 {profile?.bio || "Tell the world about your journeys..."}
               </p>
@@ -123,11 +133,16 @@ export default function ProfilePage() {
                   Origin: {profile?.accountCreationLocation || 'Somewhere on Earth'}
                 </div>
               </div>
+              {!profile?.isPremium && (
+                <Button size="sm" className="mt-4 bg-amber-500 hover:bg-amber-600" asChild>
+                  <Link href="/premium"><Sparkles className="h-4 w-4 mr-2" /> Upgrade to Premium</Link>
+                </Button>
+              )}
             </div>
           </section>
 
           <Tabs defaultValue="settings" className="w-full">
-            <TabsList className="w-full justify-start border-b rounded-none h-12 bg-transparent p-0 space-x-8">
+            <TabsList className="w-full justify-start border-b rounded-none h-12 bg-transparent p-0 space-x-8 overflow-x-auto">
               <TabsTrigger value="settings" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent shadow-none">Settings</TabsTrigger>
               <TabsTrigger value="following" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent shadow-none">Following ({profile?.followedUserIds?.length || 0})</TabsTrigger>
               <TabsTrigger value="followers" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent shadow-none">Followers ({profile?.followerUserIds?.length || 0})</TabsTrigger>
@@ -167,15 +182,20 @@ export default function ProfilePage() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label className="flex items-center">
-                          <Navigation className="h-3 w-3 mr-2 text-primary" />
-                          Nearby Visibility
+                          <Radar className="h-3 w-3 mr-2 text-primary" />
+                          Nearby Discovery
                         </Label>
-                        <p className="text-xs text-muted-foreground">Allow others to see you on 'Find Me'.</p>
+                        <p className="text-xs text-muted-foreground">Toggle to see others and be seen.</p>
                       </div>
-                      <Switch 
-                        checked={profile?.isNearbyVisible || false}
-                        onCheckedChange={handleToggleNearby}
-                      />
+                      <div className="flex items-center gap-2">
+                        <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-primary">
+                          <Link href="/nearby"><Radar className="h-4 w-4" /></Link>
+                        </Button>
+                        <Switch 
+                          checked={profile?.isNearbyVisible || false}
+                          onCheckedChange={handleToggleNearby}
+                        />
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -184,16 +204,28 @@ export default function ProfilePage() {
                   <CardHeader>
                     <CardTitle className="text-lg flex items-center">
                       <Shield className="h-5 w-5 mr-2 text-primary" />
-                      Security & Privacy
+                      Security & Policies
                     </CardTitle>
                     <CardDescription>Protect your data and credentials.</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <Button variant="outline" className="w-full justify-start" asChild>
-                      <a href="/policies">View Privacy Policy</a>
+                      <Link href="/policies">
+                        <ShieldCheck className="h-4 w-4 mr-2 text-primary" />
+                        View Privacy Policy
+                      </Link>
                     </Button>
                     <Button variant="outline" className="w-full justify-start" asChild>
-                      <a href="/help">Help Center</a>
+                      <Link href="/insurance">
+                        <HeartPulse className="h-4 w-4 mr-2 text-red-500" />
+                        Travel Insurance Listings
+                      </Link>
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start" asChild>
+                      <Link href="/premium">
+                        <CreditCard className="h-4 w-4 mr-2 text-amber-500" />
+                        Manage Subscription
+                      </Link>
                     </Button>
                   </CardContent>
                 </Card>
@@ -242,7 +274,7 @@ function UserCard({ profile }: { profile: any }) {
         <p className="text-xs text-muted-foreground truncate max-w-[150px]">{profile.bio || "No bio available."}</p>
       </div>
       <Button variant="outline" size="sm" asChild>
-        <a href={`/profile/${profile.id}`}>View</a>
+        <Link href={`/profile/${profile.id}`}>View</Link>
       </Button>
     </Card>
   )
