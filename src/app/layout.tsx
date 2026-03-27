@@ -1,7 +1,9 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
+import { VoiceTranslatorWidget } from "@/components/ai/VoiceTranslatorWidget";
 
 export const metadata: Metadata = {
   title: 'VoyageLens | Explore & Share Your World',
@@ -23,6 +25,7 @@ export default function RootLayout({
       <body className="font-body antialiased min-h-screen bg-background">
         <FirebaseClientProvider>
           {children}
+          <VoiceTranslatorWidget />
           <Toaster />
         </FirebaseClientProvider>
       </body>

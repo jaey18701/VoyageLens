@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -49,12 +50,6 @@ export function Navbar() {
           <Button variant="ghost" size="icon" asChild className="flex">
             <Link href="/notifications"><Bell className="h-5 w-5" /></Link>
           </Button>
-          
-          {profile?.isPremium && (
-            <Button variant="ghost" size="icon" asChild className="text-amber-500">
-              <Link href="/translate"><Sparkles className="h-5 w-5" /></Link>
-            </Button>
-          )}
 
           <Dialog>
             <DialogTrigger asChild>
