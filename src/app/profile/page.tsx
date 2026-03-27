@@ -14,7 +14,7 @@ import { doc, collection, query, where } from "firebase/firestore";
 import { Calendar, MapPin, Shield, User as UserIcon, Navigation } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { format } from "date-fns";
-import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useFirebase } from '@/firebase/provider';
 import { toast } from '@/hooks/use-toast';
 
@@ -44,24 +44,39 @@ export default function ProfilePage() {
   const { data: followersList } = useCollection(followersQuery);
 
   const handleToggleSetting = (field: string, value: boolean) => {
-    if (!profileRef) return;
-    updateDocumentNonBlocking(profileRef, { [field]: value });
+    if (!profileRef || !user) return;
+    setDocumentNonBlocking(profileRef, { 
+      id: user.uid,
+      [field]: value 
+    }, { merge: true });
   };
 
   const handleToggleNearby = (value: boolean) => {
-    if (!profileRef) return;
+    if (!profileRef || !user) return;
+    
+    const baseData = {
+      id: user.uid,
+      username: profile?.username || user.displayName || `Explorer_${user.uid.slice(0, 5)}`,
+      dateJoined: profile?.dateJoined || new Date().toISOString(),
+      accountCreationLocation: profile?.accountCreationLocation || "Unknown",
+    };
+
     if (value) {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition((pos) => {
-          updateDocumentNonBlocking(profileRef, {
+          setDocumentNonBlocking(profileRef, {
+            ...baseData,
             isNearbyVisible: true,
             lastLocation: { latitude: pos.coords.latitude, longitude: pos.coords.longitude }
-          });
+          }, { merge: true });
           toast({ title: "Nearby Mode Enabled", description: "Other users can now see you nearby." });
         });
       }
     } else {
-      updateDocumentNonBlocking(profileRef, { isNearbyVisible: false });
+      setDocumentNonBlocking(profileRef, { 
+        ...baseData,
+        isNearbyVisible: false 
+      }, { merge: true });
       toast({ title: "Nearby Mode Disabled" });
     }
   };

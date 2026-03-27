@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label"
 import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase"
 import { doc, collection, query, where, limit } from "firebase/firestore"
 import { MapPin, Users, Radar, Loader2, Navigation } from "lucide-react"
-import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 import { useFirebase } from "@/firebase/provider"
 import { toast } from "@/hooks/use-toast"
 
@@ -29,8 +29,6 @@ export default function NearbyPage() {
 
   const { data: profile } = useDoc(profileRef)
 
-  // Fix: Explicitly filter by isPrivate: false to satisfy security rules for public listing
-  // Only query when profile is loaded and discovery is enabled
   const nearbyQuery = useMemoFirebase(() => {
     if (!profile?.isNearbyVisible) return null;
     
@@ -45,7 +43,17 @@ export default function NearbyPage() {
   const { data: nearbyUsers, isLoading: isNearbyLoading } = useCollection(nearbyQuery)
 
   const handleToggleNearby = async (checked: boolean) => {
-    if (!profileRef) return
+    if (!profileRef || !user) return
+
+    // Prepare profile defaults if it doesn't exist yet
+    const baseProfile = {
+      id: user.uid,
+      username: profile?.username || user.displayName || `Explorer_${user.uid.slice(0, 5)}`,
+      dateJoined: profile?.dateJoined || new Date().toISOString(),
+      accountCreationLocation: profile?.accountCreationLocation || "Unknown",
+      darkModeEnabled: profile?.darkModeEnabled ?? false,
+      isPrivate: profile?.isPrivate ?? false,
+    }
 
     if (checked) {
       setIsLocating(true)
@@ -61,13 +69,14 @@ export default function NearbyPage() {
 
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          updateDocumentNonBlocking(profileRef, {
+          setDocumentNonBlocking(profileRef, {
+            ...baseProfile,
             isNearbyVisible: true,
             lastLocation: {
               latitude: position.coords.latitude,
               longitude: position.coords.longitude,
             },
-          })
+          }, { merge: true })
           setIsLocating(false)
           toast({ title: "Nearby Mode On", description: "You are now visible to others nearby." })
         },
@@ -82,7 +91,10 @@ export default function NearbyPage() {
         }
       )
     } else {
-      updateDocumentNonBlocking(profileRef, { isNearbyVisible: false })
+      setDocumentNonBlocking(profileRef, { 
+        ...baseProfile,
+        isNearbyVisible: false 
+      }, { merge: true })
       toast({ title: "Nearby Mode Off", description: "You are no longer visible." })
     }
   }
