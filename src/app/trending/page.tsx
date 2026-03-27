@@ -9,10 +9,18 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { TrendingUp, Flame, Award, Globe, MapPin, Star, Users } from "lucide-react"
+import { TrendingUp, Flame, Award, Globe, MapPin, Star, Users, Hash } from "lucide-react"
 import Image from "next/image"
 
 export default function TrendingPage() {
+  const trendingTopics = [
+    { tag: "SummerInItaly", count: "12.5k", growth: "+25%" },
+    { tag: "KyotoCherryBlossom", count: "8.2k", growth: "+40%" },
+    { tag: "BackpackingEurope", count: "15.1k", growth: "+5%" },
+    { tag: "HiddenGems", count: "22.4k", growth: "+18%" },
+    { tag: "SoloTravelTips", count: "9.7k", growth: "+12%" },
+  ]
+
   const trendingPosts = [
     {
       id: "t1",
@@ -39,10 +47,10 @@ export default function TrendingPage() {
   ]
 
   const risingDestinations = [
-    { name: "Santorini", country: "Greece", posts: "2.4k", growth: "+12%", image: "https://picsum.photos/seed/santorini/400/300" },
-    { name: "Kyoto", country: "Japan", posts: "1.8k", growth: "+8%", image: "https://picsum.photos/seed/kyoto/400/300" },
-    { name: "Banff", country: "Canada", posts: "900", growth: "+15%", image: "https://picsum.photos/seed/banff/400/300" },
-    { name: "Cappadocia", country: "Turkey", posts: "1.2k", growth: "+22%", image: "https://picsum.photos/seed/turkey/400/300" },
+    { name: "Santorini", country: "Greece", posts: "24.2k", growth: "+12%", image: "https://picsum.photos/seed/santorini/400/300" },
+    { name: "Kyoto", country: "Japan", posts: "18.5k", growth: "+40%", image: "https://picsum.photos/seed/kyoto/400/300" },
+    { name: "Banff", country: "Canada", posts: "9.8k", growth: "+15%", image: "https://picsum.photos/seed/banff/400/300" },
+    { name: "Cappadocia", country: "Turkey", posts: "12.1k", growth: "+22%", image: "https://picsum.photos/seed/turkey/400/300" },
   ]
 
   return (
@@ -63,23 +71,45 @@ export default function TrendingPage() {
                 </div>
                 <div>
                   <h1 className="text-2xl font-headline font-bold">What's Trending</h1>
-                  <p className="text-sm text-muted-foreground">Discover the most popular adventures across the globe.</p>
+                  <p className="text-sm text-muted-foreground">Based on current post activity and topic counts worldwide.</p>
                 </div>
               </div>
+
+              <section className="space-y-4">
+                <h2 className="text-lg font-bold flex items-center gap-2">
+                  <Hash className="h-5 w-5 text-primary" />
+                  Trending Topics
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {trendingTopics.map((topic) => (
+                    <Card key={topic.tag} className="border-none shadow-sm hover:bg-primary/5 transition-colors cursor-pointer">
+                      <CardContent className="p-4 flex items-center justify-between">
+                        <div>
+                          <p className="font-bold text-sm">#{topic.tag}</p>
+                          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{topic.count} posts</p>
+                        </div>
+                        <Badge variant="secondary" className="bg-green-100 text-green-700 border-none font-bold">
+                          {topic.growth}
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </section>
 
               <Tabs defaultValue="posts" className="w-full">
                 <TabsList className="grid w-full grid-cols-3 mb-8 bg-muted/50 p-1 rounded-xl">
                   <TabsTrigger value="posts" className="rounded-lg space-x-2">
                     <Flame className="h-4 w-4" />
-                    <span>Posts</span>
+                    <span>Viral Posts</span>
                   </TabsTrigger>
                   <TabsTrigger value="destinations" className="rounded-lg space-x-2">
                     <Globe className="h-4 w-4" />
-                    <span>Destinations</span>
+                    <span>Popular Spots</span>
                   </TabsTrigger>
                   <TabsTrigger value="guides" className="rounded-lg space-x-2">
                     <Award className="h-4 w-4" />
-                    <span>Guides</span>
+                    <span>Top Guides</span>
                   </TabsTrigger>
                 </TabsList>
 
@@ -88,7 +118,7 @@ export default function TrendingPage() {
                     <PostCard key={post.id} {...post} />
                   ))}
                   <div className="py-8 text-center">
-                    <Button variant="outline" className="text-primary font-bold">Load More Trending Posts</Button>
+                    <Button variant="outline" className="text-primary font-bold">Load More Viral Content</Button>
                   </div>
                 </TabsContent>
 
@@ -118,7 +148,7 @@ export default function TrendingPage() {
                             {dest.country}
                           </div>
                           <div className="flex items-center justify-between mt-4">
-                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{dest.posts} posts this week</span>
+                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{dest.posts} posts recorded</span>
                             <Button variant="ghost" size="sm" className="h-7 text-xs text-primary font-bold">Explore</Button>
                           </div>
                         </CardContent>
@@ -134,7 +164,7 @@ export default function TrendingPage() {
                         <Award className="h-5 w-5 mr-2 text-primary" />
                         Guide of the Month
                       </CardTitle>
-                      <CardDescription>The community's most requested local expert.</CardDescription>
+                      <CardDescription>Based on booking counts and verified reviews.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex items-center space-x-4">
                       <div className="relative h-20 w-20 rounded-full overflow-hidden border-2 border-white shadow-md">
@@ -154,8 +184,8 @@ export default function TrendingPage() {
 
                   <div className="text-center py-12">
                     <Users className="h-12 w-12 text-muted mx-auto mb-4" />
-                    <h3 className="font-bold text-lg">More Top Guides Coming Soon</h3>
-                    <p className="text-sm text-muted-foreground max-w-xs mx-auto">We're calculating the latest rankings based on verified traveler feedback.</p>
+                    <h3 className="font-bold text-lg">Top Guide Rankings</h3>
+                    <p className="text-sm text-muted-foreground max-w-xs mx-auto">Rankings are updated weekly based on booking frequency and traveler satisfaction scores.</p>
                   </div>
                 </TabsContent>
               </Tabs>
