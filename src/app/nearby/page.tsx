@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -12,15 +11,31 @@ import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase"
 import { doc, collection, query, where, limit } from "firebase/firestore"
-import { MapPin, Users, Radar, Loader2, Navigation } from "lucide-react"
+import { MapPin, Users, Radar, Loader2, Navigation, Wifi, WifiOff } from "lucide-react"
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 import { useFirebase } from "@/firebase/provider"
 import { toast } from "@/hooks/use-toast"
+import { Badge } from "@/components/ui/badge"
 
 export default function NearbyPage() {
   const { user } = useUser()
   const { firestore } = useFirebase()
   const [isLocating, setIsLocating] = React.useState(false)
+  const [isOnline, setIsOnline] = React.useState(true)
+
+  React.useEffect(() => {
+    const handleOnline = () => setIsOnline(true)
+    const handleOffline = () => setIsOnline(false)
+
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    setIsOnline(navigator.onLine)
+
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [])
 
   const profileRef = useMemoFirebase(() => {
     if (!user) return null
@@ -45,7 +60,6 @@ export default function NearbyPage() {
   const handleToggleNearby = async (checked: boolean) => {
     if (!profileRef || !user) return
 
-    // Prepare profile defaults if it doesn't exist yet
     const baseProfile = {
       id: user.uid,
       username: profile?.username || user.displayName || `Explorer_${user.uid.slice(0, 5)}`,
@@ -81,7 +95,6 @@ export default function NearbyPage() {
           toast({ title: "Nearby Mode On", description: "You are now visible to others nearby." })
         },
         (error) => {
-          console.error("Geolocation error:", error)
           setIsLocating(false)
           toast({
             variant: "destructive",
@@ -116,16 +129,41 @@ export default function NearbyPage() {
                   <Radar className="h-6 w-6 text-primary" />
                   <h1 className="text-2xl font-headline font-bold">Find Me Nearby</h1>
                 </div>
-                <div className="flex items-center space-x-3 bg-white p-2 px-4 rounded-full shadow-sm border">
-                  <Label htmlFor="nearby-toggle" className="text-xs font-semibold">Discovery</Label>
-                  <Switch 
-                    id="nearby-toggle" 
-                    checked={profile?.isNearbyVisible || false}
-                    onCheckedChange={handleToggleNearby}
-                    disabled={isLocating}
-                  />
+                <div className="flex items-center space-x-4">
+                  {!isOnline && (
+                    <Badge variant="destructive" className="animate-pulse flex items-center gap-1">
+                      <WifiOff className="h-3 w-3" />
+                      Offline Mode
+                    </Badge>
+                  )}
+                  {isOnline && (
+                    <Badge variant="secondary" className="bg-green-50 text-green-600 border-green-200 flex items-center gap-1">
+                      <Wifi className="h-3 w-3" />
+                      Live
+                    </Badge>
+                  )}
+                  <div className="flex items-center space-x-3 bg-white p-2 px-4 rounded-full shadow-sm border">
+                    <Label htmlFor="nearby-toggle" className="text-xs font-semibold">Discovery</Label>
+                    <Switch 
+                      id="nearby-toggle" 
+                      checked={profile?.isNearbyVisible || false}
+                      onCheckedChange={handleToggleNearby}
+                      disabled={isLocating}
+                    />
+                  </div>
                 </div>
               </div>
+
+              {!isOnline && (
+                <Card className="bg-amber-50 border-amber-200">
+                  <CardContent className="p-4 flex items-center gap-3">
+                    <WifiOff className="h-5 w-5 text-amber-600" />
+                    <p className="text-xs text-amber-700 font-medium">
+                      You are currently offline. Local cache will be used, but discovery updates require an internet connection.
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
 
               {!profile?.isNearbyVisible ? (
                 <Card className="border-dashed border-2 bg-muted/20">
@@ -152,7 +190,9 @@ export default function NearbyPage() {
                   <Card className="bg-primary/5 border-primary/20">
                     <CardContent className="p-4 flex items-center space-x-3">
                       <div className="animate-pulse bg-primary h-3 w-3 rounded-full" />
-                      <p className="text-sm font-medium">Scanning for active explorers in your radius...</p>
+                      <p className="text-sm font-medium">
+                        {isOnline ? "Scanning for active explorers..." : "Displaying cached results..."}
+                      </p>
                     </CardContent>
                   </Card>
 

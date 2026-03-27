@@ -8,12 +8,22 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { Search, MapPin, Star, Compass, Palmtree, Mountain, Building2, Utensils, Camera } from "lucide-react"
+import { Search, MapPin, Star, Compass, Palmtree, Mountain, Building2, Utensils, Camera, CloudSun, Wind, Navigation } from "lucide-react"
 import Image from "next/image"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog"
 import { LocationAssistant } from "@/components/social/LocationAssistant"
 
 export default function ExplorePage() {
+  const [userCoords, setUserCoords] = React.useState<{ lat: number; lon: number } | null>(null)
+
+  React.useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((pos) => {
+        setUserCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude })
+      })
+    }
+  }, [])
+
   const categories = [
     { name: "Nature", icon: Mountain, color: "bg-green-100 text-green-700" },
     { name: "Beaches", icon: Palmtree, color: "bg-blue-100 text-blue-700" },
@@ -30,7 +40,9 @@ export default function ExplorePage() {
       country: "Greece",
       rating: 4.9,
       imageUrl: "https://picsum.photos/seed/santorini/600/400",
-      description: "Iconic white buildings and blue domes overlooking the Aegean Sea."
+      description: "Iconic white buildings and blue domes overlooking the Aegean Sea.",
+      coords: { lat: 36.4618, lon: 25.3753 },
+      weather: "Sunny, 24°C"
     },
     {
       id: "2",
@@ -39,7 +51,9 @@ export default function ExplorePage() {
       country: "Japan",
       rating: 4.8,
       imageUrl: "https://picsum.photos/seed/kyoto/600/400",
-      description: "Thousands of vermilion torii gates winding through a wooded forest."
+      description: "Thousands of vermilion torii gates winding through a wooded forest.",
+      coords: { lat: 34.9671, lon: 135.7727 },
+      weather: "Clear, 18°C"
     },
     {
       id: "3",
@@ -48,7 +62,9 @@ export default function ExplorePage() {
       country: "Peru",
       rating: 5.0,
       imageUrl: "https://picsum.photos/seed/peru/600/400",
-      description: "A 15th-century Inca citadel located in the Eastern Cordillera of southern Peru."
+      description: "A 15th-century Inca citadel located in the Eastern Cordillera of southern Peru.",
+      coords: { lat: -13.1631, lon: -72.5450 },
+      weather: "Cloudy, 15°C"
     },
     {
       id: "4",
@@ -57,9 +73,23 @@ export default function ExplorePage() {
       country: "USA",
       rating: 4.9,
       imageUrl: "https://picsum.photos/seed/canyon/600/400",
-      description: "Immense canyon carved by the Colorado River, known for its layered red rock."
+      description: "Immense canyon carved by the Colorado River, known for its layered red rock.",
+      coords: { lat: 36.0544, lon: -112.1401 },
+      weather: "Dry, 28°C"
     }
   ]
+
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371 // km
+    const dLat = (lat2 - lat1) * Math.PI / 180
+    const dLon = (lon2 - lon1) * Math.PI / 180
+    const a = 
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+      Math.sin(dLon / 2) * Math.sin(dLon / 2)
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+    return Math.round(R * c)
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -67,15 +97,12 @@ export default function ExplorePage() {
       
       <main className="flex-1 container px-4 md:px-8 max-w-7xl mx-auto">
         <div className="flex gap-8 relative">
-          {/* Left Sidebar */}
           <div className="hidden lg:block">
             <SidebarNav />
           </div>
 
-          {/* Main Content */}
           <div className="flex-1 py-6 lg:ml-64 xl:mr-80 w-full">
             <div className="space-y-8">
-              {/* Hero Search Section */}
               <div className="relative rounded-2xl overflow-hidden h-[300px] flex items-center justify-center">
                 <Image 
                   src="https://picsum.photos/seed/explore-hero/1200/400" 
@@ -101,7 +128,6 @@ export default function ExplorePage() {
                 </div>
               </div>
 
-              {/* Categories */}
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-headline font-bold flex items-center">
@@ -125,7 +151,6 @@ export default function ExplorePage() {
                 </div>
               </section>
 
-              {/* Featured Attractions Grid */}
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-headline font-bold">Trending Destinations</h2>
@@ -142,22 +167,34 @@ export default function ExplorePage() {
                           className="object-cover group-hover:scale-105 transition-transform duration-500"
                           sizes="(max-width: 768px) 100vw, 500px"
                         />
-                        <div className="absolute top-3 right-3">
+                        <div className="absolute top-3 right-3 flex flex-col gap-2 items-end">
                           <Badge className="bg-white/90 text-primary hover:bg-white/100 backdrop-blur-sm border-none shadow-sm font-bold">
                             <Star className="h-3 w-3 mr-1 fill-yellow-400 text-yellow-400" />
                             {attr.rating}
+                          </Badge>
+                          <Badge variant="secondary" className="bg-black/60 text-white backdrop-blur-sm border-none text-[10px]">
+                            <CloudSun className="h-3 w-3 mr-1" />
+                            {attr.weather}
                           </Badge>
                         </div>
                       </div>
                       <CardContent className="p-4 space-y-2">
                         <div className="flex items-start justify-between">
-                          <div>
+                          <div className="flex-1">
                             <h3 className="font-bold text-lg group-hover:text-primary transition-colors">{attr.name}</h3>
                             <div className="flex items-center text-sm text-muted-foreground">
                               <MapPin className="h-3 w-3 mr-1 text-primary" />
                               {attr.city}, {attr.country}
                             </div>
                           </div>
+                          {userCoords && (
+                            <div className="text-right">
+                              <Badge variant="outline" className="text-[10px] font-medium border-primary/20 text-primary">
+                                <Navigation className="h-2.5 w-2.5 mr-1" />
+                                {calculateDistance(userCoords.lat, userCoords.lon, attr.coords.lat, attr.coords.lon).toLocaleString()} km away
+                              </Badge>
+                            </div>
+                          )}
                         </div>
                         <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                           {attr.description}
@@ -168,7 +205,6 @@ export default function ExplorePage() {
                 </div>
               </section>
 
-              {/* Inspiration Section */}
               <section className="bg-primary/5 rounded-2xl p-8 text-center space-y-4">
                 <h2 className="text-2xl font-headline font-bold text-primary">Can't decide?</h2>
                 <p className="text-muted-foreground max-w-md mx-auto">
@@ -194,12 +230,10 @@ export default function ExplorePage() {
             </div>
           </div>
 
-          {/* Right Sidebar */}
           <TrendingSidebar />
         </div>
       </main>
 
-      {/* Mobile Nav Spacing */}
       <div className="h-20 md:hidden" />
     </div>
   )

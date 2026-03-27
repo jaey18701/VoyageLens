@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { toast } from "@/hooks/use-toast"
 
 interface PostCardProps {
   user: {
@@ -33,6 +34,27 @@ export function PostCard({ user, location, caption, imageUrl, likes, comments, r
   const toggleLike = () => {
     setLiked(!liked)
     setLikeCount(liked ? likeCount - 1 : likeCount + 1)
+  }
+
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `VoyageLens - Post by ${user.name}`,
+          text: caption,
+          url: window.location.href,
+        })
+      } catch (error) {
+        console.error("Error sharing:", error)
+      }
+    } else {
+      // Fallback: Copy to clipboard
+      navigator.clipboard.writeText(window.location.href)
+      toast({
+        title: "Link Copied",
+        description: "Post link has been copied to your clipboard.",
+      })
+    }
   }
 
   return (
@@ -111,7 +133,7 @@ export function PostCard({ user, location, caption, imageUrl, likes, comments, r
             <span className="text-xs font-medium">12</span>
           </Button>
         </div>
-        <Button variant="ghost" size="sm" className="hover:bg-accent hover:text-white transition-colors">
+        <Button variant="ghost" size="sm" onClick={handleShare} className="hover:bg-accent hover:text-white transition-colors">
           <Share2 className="h-5 w-5" />
         </Button>
       </CardFooter>
