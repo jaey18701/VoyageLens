@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -7,15 +8,15 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { doc, collection, query, where } from "firebase/firestore";
-import { Calendar, MapPin, Shield, Moon, Bell, Lock, User as UserIcon, Users } from "lucide-react";
+import { Calendar, MapPin, Shield, User as UserIcon, Navigation } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { format } from "date-fns";
 import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useFirebase } from '@/firebase/provider';
+import { toast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
   const { user } = useUser();
@@ -29,7 +30,6 @@ export default function ProfilePage() {
 
   const { data: profile } = useDoc(profileRef);
 
-  // Fetch following and followers profiles
   const followingQuery = useMemoFirebase(() => {
     if (!profile?.followedUserIds?.length) return null;
     return query(collection(firestore, "userProfiles"), where("id", "in", profile.followedUserIds));
@@ -46,6 +46,24 @@ export default function ProfilePage() {
   const handleToggleSetting = (field: string, value: boolean) => {
     if (!profileRef) return;
     updateDocumentNonBlocking(profileRef, { [field]: value });
+  };
+
+  const handleToggleNearby = (value: boolean) => {
+    if (!profileRef) return;
+    if (value) {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+          updateDocumentNonBlocking(profileRef, {
+            isNearbyVisible: true,
+            lastLocation: { latitude: pos.coords.latitude, longitude: pos.coords.longitude }
+          });
+          toast({ title: "Nearby Mode Enabled", description: "Other users can now see you nearby." });
+        });
+      }
+    } else {
+      updateDocumentNonBlocking(profileRef, { isNearbyVisible: false });
+      toast({ title: "Nearby Mode Disabled" });
+    }
   };
 
   if (!user) {
@@ -70,7 +88,6 @@ export default function ProfilePage() {
       
       <main className="flex-1 container max-w-5xl mx-auto py-8 px-4">
         <div className="space-y-8">
-          {/* Header Section */}
           <section className="flex flex-col md:flex-row items-center md:items-start gap-6">
             <Avatar className="h-32 w-32 border-4 border-white shadow-xl">
               <AvatarImage src={profile?.profilePictureUrl || avatar?.imageUrl} />
@@ -92,7 +109,6 @@ export default function ProfilePage() {
                 </div>
               </div>
             </div>
-            <Button variant="outline">Edit Profile</Button>
           </section>
 
           <Tabs defaultValue="settings" className="w-full">
@@ -133,6 +149,19 @@ export default function ProfilePage() {
                         onCheckedChange={(checked) => handleToggleSetting('darkModeEnabled', checked)}
                       />
                     </div>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label className="flex items-center">
+                          <Navigation className="h-3 w-3 mr-2 text-primary" />
+                          Nearby Visibility
+                        </Label>
+                        <p className="text-xs text-muted-foreground">Allow others to see you on 'Find Me'.</p>
+                      </div>
+                      <Switch 
+                        checked={profile?.isNearbyVisible || false}
+                        onCheckedChange={handleToggleNearby}
+                      />
+                    </div>
                   </CardContent>
                 </Card>
 
@@ -145,20 +174,12 @@ export default function ProfilePage() {
                     <CardDescription>Protect your data and credentials.</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label>Two-Factor Auth</Label>
-                        <p className="text-xs text-muted-foreground">Add an extra layer of security.</p>
-                      </div>
-                      <Button variant="ghost" size="sm">Enable</Button>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label>Verified Stamps</Label>
-                        <p className="text-xs text-muted-foreground">Always show verified location stamps.</p>
-                      </div>
-                      <Switch checked={true} disabled />
-                    </div>
+                    <Button variant="outline" className="w-full justify-start" asChild>
+                      <a href="/policies">View Privacy Policy</a>
+                    </Button>
+                    <Button variant="outline" className="w-full justify-start" asChild>
+                      <a href="/help">Help Center</a>
+                    </Button>
                   </CardContent>
                 </Card>
               </div>

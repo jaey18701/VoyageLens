@@ -1,0 +1,181 @@
+
+"use client"
+
+import * as React from "react"
+import { Navbar } from "@/components/layout/Navbar"
+import { SidebarNav } from "@/components/social/SidebarNav"
+import { TrendingSidebar } from "@/components/social/TrendingSidebar"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
+import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase"
+import { doc, collection, query, where, limit } from "firebase/firestore"
+import { MapPin, Users, Radar, Loader2, Navigation } from "lucide-react"
+import { updateDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+import { useFirebase } from "@/firebase/provider"
+import { toast } from "@/hooks/use-toast"
+
+export default function NearbyPage() {
+  const { user } = useUser()
+  const { firestore } = useFirebase()
+  const [isLocating, setIsLocating] = React.useState(false)
+
+  const profileRef = useMemoFirebase(() => {
+    if (!user) return null
+    return doc(firestore, "userProfiles", user.uid)
+  }, [user, firestore])
+
+  const { data: profile } = useDoc(profileRef)
+
+  // Query for other users who are also visible
+  const nearbyQuery = useMemoFirebase(() => {
+    return query(
+      collection(firestore, "userProfiles"),
+      where("isNearbyVisible", "==", true),
+      limit(20)
+    )
+  }, [firestore])
+
+  const { data: nearbyUsers, isLoading: isNearbyLoading } = useCollection(nearbyQuery)
+
+  const handleToggleNearby = async (checked: boolean) => {
+    if (!profileRef) return
+
+    if (checked) {
+      setIsLocating(true)
+      if (!navigator.geolocation) {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Geolocation is not supported by your browser.",
+        })
+        setIsLocating(false)
+        return
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          updateDocumentNonBlocking(profileRef, {
+            isNearbyVisible: true,
+            lastLocation: {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+            },
+          })
+          setIsLocating(false)
+          toast({ title: "Nearby Mode On", description: "You are now visible to others nearby." })
+        },
+        (error) => {
+          console.error("Geolocation error:", error)
+          setIsLocating(false)
+          toast({
+            variant: "destructive",
+            title: "Access Denied",
+            description: "Please enable location services to use this feature.",
+          })
+        }
+      )
+    } else {
+      updateDocumentNonBlocking(profileRef, { isNearbyVisible: false })
+      toast({ title: "Nearby Mode Off", description: "You are no longer visible." })
+    }
+  }
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Navbar />
+      
+      <main className="flex-1 container px-4 md:px-8 max-w-7xl mx-auto">
+        <div className="flex gap-8 relative">
+          <div className="hidden lg:block">
+            <SidebarNav />
+          </div>
+
+          <div className="flex-1 py-6 lg:ml-64 xl:mr-80 max-w-2xl mx-auto w-full">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <Radar className="h-6 w-6 text-primary" />
+                  <h1 className="text-2xl font-headline font-bold">Find Me Nearby</h1>
+                </div>
+                <div className="flex items-center space-x-3 bg-white p-2 px-4 rounded-full shadow-sm border">
+                  <Label htmlFor="nearby-toggle" className="text-xs font-semibold">Discovery</Label>
+                  <Switch 
+                    id="nearby-toggle" 
+                    checked={profile?.isNearbyVisible || false}
+                    onCheckedChange={handleToggleNearby}
+                    disabled={isLocating}
+                  />
+                </div>
+              </div>
+
+              {!profile?.isNearbyVisible ? (
+                <Card className="border-dashed border-2 bg-muted/20">
+                  <CardContent className="p-12 text-center space-y-4">
+                    <div className="bg-primary/10 p-4 rounded-full w-fit mx-auto">
+                      <Navigation className="h-8 w-8 text-primary" />
+                    </div>
+                    <h2 className="text-xl font-bold">Discovery Mode is Off</h2>
+                    <p className="text-muted-foreground text-sm max-w-xs mx-auto">
+                      Toggle on discovery to see other explorers currently in your area and let them find you.
+                    </p>
+                    <Button 
+                      className="bg-primary" 
+                      onClick={() => handleToggleNearby(true)}
+                      disabled={isLocating}
+                    >
+                      {isLocating && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                      Start Scanning
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  <Card className="bg-primary/5 border-primary/20">
+                    <CardContent className="p-4 flex items-center space-x-3">
+                      <div className="animate-pulse bg-primary h-3 w-3 rounded-full" />
+                      <p className="text-sm font-medium">Scanning for active explorers in your radius...</p>
+                    </CardContent>
+                  </Card>
+
+                  <div className="grid grid-cols-1 gap-4">
+                    {nearbyUsers?.filter(u => u.id !== user?.uid).map((nearbyUser) => (
+                      <Card key={nearbyUser.id} className="hover:shadow-md transition-shadow cursor-pointer">
+                        <CardContent className="p-4 flex items-center space-x-4">
+                          <Avatar className="h-14 w-14">
+                            <AvatarImage src={nearbyUser.profilePictureUrl || `https://picsum.photos/seed/${nearbyUser.id}/200/200`} />
+                            <AvatarFallback>{nearbyUser.username[0]}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1">
+                            <h3 className="font-bold">{nearbyUser.username}</h3>
+                            <div className="flex items-center text-xs text-muted-foreground">
+                              <MapPin className="h-3 w-3 mr-1 text-primary" />
+                              Active nearby
+                            </div>
+                          </div>
+                          <Button variant="outline" size="sm" asChild>
+                            <a href={`/profile/${nearbyUser.id}`}>View Profile</a>
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ))}
+
+                    {(!nearbyUsers || nearbyUsers.length <= 1) && !isNearbyLoading && (
+                      <div className="text-center py-12 text-muted-foreground italic">
+                        No other explorers found nearby yet. Be the first!
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <TrendingSidebar />
+        </div>
+      </main>
+    </div>
+  )
+}

@@ -1,7 +1,8 @@
+
 "use client"
 
 import Link from "next/link"
-import { Home, Compass, MessageSquare, Heart, Bookmark, Settings, LogOut, TrendingUp } from "lucide-react"
+import { Home, Compass, MessageSquare, Heart, Settings, LogOut, TrendingUp, Radar, UserCheck, HelpCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export function SidebarNav() {
@@ -9,10 +10,12 @@ export function SidebarNav() {
     { icon: Home, label: "Home", href: "/" },
     { icon: Compass, label: "Explore", href: "/explore" },
     { icon: TrendingUp, label: "Trending", href: "/trending" },
+    { icon: Radar, label: "Find Me", href: "/nearby" },
+    { icon: UserCheck, label: "Book Guide", href: "/tours" },
     { icon: MessageSquare, label: "Messages", href: "/messages" },
     { icon: Heart, label: "Notifications", href: "/notifications" },
-    { icon: Bookmark, label: "Saved", href: "/saved" },
-    { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: HelpCircle, label: "Help Center", href: "/help" },
+    { icon: Settings, label: "Settings", href: "/profile" },
   ]
 
   return (

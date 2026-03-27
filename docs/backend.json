@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -30,29 +31,35 @@
         },
         "accountCreationLocation": {
           "type": "string",
-          "description": "General location (e.g., city, country) where the user's account was created, used for informational purposes."
+          "description": "General location (e.g., city, country) where the user's account was created."
         },
         "darkModeEnabled": {
           "type": "boolean",
-          "description": "Indicates if the user prefers dark mode for the application interface."
+          "description": "Indicates if the user prefers dark mode."
         },
         "isPrivate": {
           "type": "boolean",
           "description": "Flag indicating if the user's profile and posts are visible only to their followers."
         },
+        "isNearbyVisible": {
+          "type": "boolean",
+          "description": "Opt-in flag for the 'Find Me' feature to see and be seen by nearby users."
+        },
+        "lastLocation": {
+          "type": "object",
+          "description": "The user's last known coordinates.",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          }
+        },
         "followedUserIds": {
           "type": "array",
-          "description": "An array of UserProfile IDs that this user is currently following. (Relationship: UserProfile N:N UserProfile)",
-          "items": {
-            "type": "string"
-          }
+          "items": { "type": "string" }
         },
         "followerUserIds": {
           "type": "array",
-          "description": "An array of UserProfile IDs who are currently following this user. (Relationship: UserProfile N:N UserProfile)",
-          "items": {
-            "type": "string"
-          }
+          "items": { "type": "string" }
         }
       },
       "required": [
@@ -62,252 +69,6 @@
         "accountCreationLocation",
         "darkModeEnabled",
         "isPrivate"
-      ]
-    },
-    "TouristAttraction": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "TouristAttraction",
-      "type": "object",
-      "description": "Represents a specific tourist location or attraction that can be tagged in posts.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the TouristAttraction entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The official or common name of the tourist attraction."
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief description or summary of the tourist attraction."
-        },
-        "latitude": {
-          "type": "number",
-          "description": "Geographic latitude coordinate of the attraction."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "Geographic longitude coordinate of the attraction."
-        },
-        "address": {
-          "type": "string",
-          "description": "The full street address of the attraction."
-        },
-        "city": {
-          "type": "string",
-          "description": "The city where the attraction is located."
-        },
-        "country": {
-          "type": "string",
-          "description": "The country where the attraction is located."
-        },
-        "mainImageUrl": {
-          "type": "string",
-          "description": "URL to a representative image of the tourist attraction.",
-          "format": "uri"
-        },
-        "averageRating": {
-          "type": "number",
-          "description": "The average rating for this tourist attraction, derived from user ratings or other sources."
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "city",
-        "country"
-      ]
-    },
-    "Post": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Post",
-      "type": "object",
-      "description": "Represents a user-generated content post, which can be an original upload, a quote of another post, or a share of another post.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Post entity."
-        },
-        "authorId": {
-          "type": "string",
-          "description": "Reference to the UserProfile who authored this post. (Relationship: UserProfile 1:N Post)"
-        },
-        "postType": {
-          "type": "string",
-          "description": "The type of post, indicating if it's original content, a quote of another post, or a simple share/reshare.",
-          "format": "enum",
-          "items": {
-            "type": "string"
-          }
-        },
-        "referencedPostId": {
-          "type": "string",
-          "description": "Optional reference to another Post ID if this post is a 'quote' or 'share' type. (Relationship: Post 1:N Post)"
-        },
-        "caption": {
-          "type": "string",
-          "description": "The textual content or description accompanying the post."
-        },
-        "mediaUrls": {
-          "type": "array",
-          "description": "An array of URLs to images or videos associated with the post, primarily for 'original' type posts.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "locationId": {
-          "type": "string",
-          "description": "Reference to the TouristAttraction ID where the post was created or is relevant to. This serves as a location stamp. (Relationship: TouristAttraction 1:N Post)"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the post was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the post was last updated.",
-          "format": "date-time"
-        },
-        "likesCount": {
-          "type": "number",
-          "description": "Denormalized count of likes received by this post."
-        },
-        "commentsCount": {
-          "type": "number",
-          "description": "Denormalized count of comments received by this post."
-        },
-        "sharesCount": {
-          "type": "number",
-          "description": "Denormalized count of times this post has been shared/reshared by other users."
-        },
-        "quotesCount": {
-          "type": "number",
-          "description": "Denormalized count of times this post has been quoted by other users."
-        },
-        "averageRating": {
-          "type": "number",
-          "description": "The average rating received by this post from users."
-        }
-      },
-      "required": [
-        "id",
-        "authorId",
-        "postType",
-        "locationId",
-        "createdAt",
-        "likesCount",
-        "commentsCount",
-        "sharesCount",
-        "quotesCount"
-      ]
-    },
-    "Like": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Like",
-      "type": "object",
-      "description": "Represents a user's 'like' interaction with a specific post.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Like entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the UserProfile who liked the post. (Relationship: UserProfile 1:N Like)"
-        },
-        "postId": {
-          "type": "string",
-          "description": "Reference to the Post that was liked. (Relationship: Post 1:N Like)"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the like was recorded.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "postId",
-        "createdAt"
-      ]
-    },
-    "Comment": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Comment",
-      "type": "object",
-      "description": "Represents a user's textual comment on a post, supporting nested replies.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Comment entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the UserProfile who made the comment. (Relationship: UserProfile 1:N Comment)"
-        },
-        "postId": {
-          "type": "string",
-          "description": "Reference to the Post this comment belongs to. (Relationship: Post 1:N Comment)"
-        },
-        "content": {
-          "type": "string",
-          "description": "The actual text content of the comment."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the comment was created.",
-          "format": "date-time"
-        },
-        "parentCommentId": {
-          "type": "string",
-          "description": "Optional reference to another Comment ID if this comment is a reply to an existing comment. (Relationship: Comment 1:N Comment)"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "postId",
-        "content",
-        "createdAt"
-      ]
-    },
-    "Rating": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Rating",
-      "type": "object",
-      "description": "Represents a user's numerical rating given to a specific post.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Rating entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the UserProfile who provided the rating. (Relationship: UserProfile 1:N Rating)"
-        },
-        "postId": {
-          "type": "string",
-          "description": "Reference to the Post that was rated. (Relationship: Post 1:N Rating)"
-        },
-        "value": {
-          "type": "number",
-          "description": "The numerical rating provided by the user (e.g., on a scale of 1 to 5)."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the rating was recorded.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "postId",
-        "value",
-        "createdAt"
       ]
     }
   },
@@ -326,118 +87,9 @@
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores user profile information, personal settings (like dark mode, privacy status), and lists of followed/follower UIDs. Read access is governed by the user's `isPrivate` status and `followerUserIds`."
-        }
-      },
-      {
-        "path": "/touristAttractions/{attractionId}",
-        "definition": {
-          "entityName": "TouristAttraction",
-          "schema": {
-            "$ref": "#/backend/entities/TouristAttraction"
-          },
-          "description": "Global collection for all tourist attractions. Publicly readable by all users. Intended for tagging in posts and AI recommendations.",
-          "params": [
-            {
-              "name": "attractionId",
-              "description": "Unique identifier for a TouristAttraction."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/userProfiles/{authorId}/posts/{postId}",
-        "definition": {
-          "entityName": "Post",
-          "schema": {
-            "$ref": "#/backend/entities/Post"
-          },
-          "description": "Stores user-generated posts (images/videos, captions, location tags). Includes denormalized `authorIsPrivate` (from UserProfile.isPrivate) and `authorFollowerIds` (from UserProfile.followerUserIds) to enable authorization independence for read access.",
-          "params": [
-            {
-              "name": "authorId",
-              "description": "The unique identifier of the UserProfile who authored the post."
-            },
-            {
-              "name": "postId",
-              "description": "Unique identifier for the Post."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/userProfiles/{authorId}/posts/{postId}/likes/{likeId}",
-        "definition": {
-          "entityName": "Like",
-          "schema": {
-            "$ref": "#/backend/entities/Like"
-          },
-          "description": "Records a user's 'like' on a specific post. Includes denormalized `postAuthorId`, `postAuthorIsPrivate`, and `postAuthorFollowerIds` for authorization independence, allowing atomic read/write rules without `get()` calls.",
-          "params": [
-            {
-              "name": "authorId",
-              "description": "The unique identifier of the UserProfile who authored the parent post."
-            },
-            {
-              "name": "postId",
-              "description": "Unique identifier for the parent Post."
-            },
-            {
-              "name": "likeId",
-              "description": "Unique identifier for the Like event."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/userProfiles/{authorId}/posts/{postId}/comments/{commentId}",
-        "definition": {
-          "entityName": "Comment",
-          "schema": {
-            "$ref": "#/backend/entities/Comment"
-          },
-          "description": "Stores user comments on posts. Includes denormalized `postAuthorId`, `postAuthorIsPrivate`, and `postAuthorFollowerIds` for authorization independence, allowing atomic read/write rules without `get()` calls.",
-          "params": [
-            {
-              "name": "authorId",
-              "description": "The unique identifier of the UserProfile who authored the parent post."
-            },
-            {
-              "name": "postId",
-              "description": "Unique identifier for the parent Post."
-            },
-            {
-              "name": "commentId",
-              "description": "Unique identifier for the Comment."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/userProfiles/{authorId}/posts/{postId}/ratings/{ratingId}",
-        "definition": {
-          "entityName": "Rating",
-          "schema": {
-            "$ref": "#/backend/entities/Rating"
-          },
-          "description": "Records a user's numerical rating for a specific post. Includes denormalized `postAuthorId`, `postAuthorIsPrivate`, and `postAuthorFollowerIds` for authorization independence, allowing atomic read/write rules without `get()` calls.",
-          "params": [
-            {
-              "name": "authorId",
-              "description": "The unique identifier of the UserProfile who authored the parent post."
-            },
-            {
-              "name": "postId",
-              "description": "Unique identifier for the parent Post."
-            },
-            {
-              "name": "ratingId",
-              "description": "Unique identifier for the Rating event."
-            }
-          ]
+          "description": "Stores user profile information and settings."
         }
       }
-    ],
-    "reasoning": "The recommended Firestore structure prioritizes secure, scalable, and debuggable authorization rules by strictly adhering to the core design principles and mandates. The fundamental strategy revolves around **Authorization Independence via Denormalization** (Mandate A) and **Structural Segregation** (Mandate B), ensuring that security rules never require `get()` calls to other documents for authorization decisions.\n\n1.  **User Profiles (`/userProfiles/{userId}`):** User profiles are stored in a top-level collection, with `userId` directly matching `request.auth.uid`. This makes ownership-based security explicit and simple. Key settings like `isPrivate`, `darkModeEnabled`, `dateJoined`, `accountCreationLocation`, and arrays for `followedUserIds` and `followerUserIds` are stored here. Access to a user's profile is controlled by their `isPrivate` status and who is in their `followerUserIds` list, or if the `request.auth.uid` is the owner.\n\n2.  **Tourist Attractions (`/touristAttractions/{attractionId}`):** This is a global, publicly readable collection for all tourist locations. Its security posture is homogeneous (Mandate B) - all documents are public for reading, simplifying rules to `allow read: true;` (with potential admin write access not explicitly detailed here but easily added via a `/roles_admin` collection).\n\n3.  **Posts (`/userProfiles/{authorId}/posts/{postId}`):** Posts are nested under the author's `UserProfile` (Mandate C.2, C.3). This hierarchy clearly establishes ownership. To achieve **Authorization Independence** (Mandate A) for `Post` documents, each `Post` will denormalize critical authorization context from its author's `UserProfile`. Specifically, `authorIsPrivate` (the author's `isPrivate` status) and `authorFollowerIds` (the list of UIDs following the author) are copied directly into each `Post` document. This allows security rules for `Post` documents to evaluate `read` access atomically without fetching the parent `UserProfile` document. A user can read a post if they are the author, the post's `authorIsPrivate` is false, or their UID is in the `post.authorFollowerIds`. This also ensures **QAPs** (Mandate 4) by enabling efficient `list` operations, as client queries can retrieve posts for followed users (e.g., `db.collection('userProfiles/{followedId}/posts').where('authorIsPrivate', '==', false).get()`) and the rules will still enforce that `request.auth.uid` is authorized for each returned post using the denormalized fields.\n\n4.  **Interactions (Likes, Comments, Ratings):** Nested under `Posts` (e.g., `/userProfiles/{authorId}/posts/{postId}/comments/{commentId}`). Similar to `Post`s, these subcollection documents also require denormalized authorization context to maintain **Authorization Independence** (Mandate A). Each `Like`, `Comment`, and `Rating` document will include `postAuthorId`, `postAuthorIsPrivate`, and `postAuthorFollowerIds`. This ensures that both `read` and `write` operations on these interaction documents can be evaluated atomically by checking their own fields against `request.auth.uid`, without needing to `get()` the parent `Post` or `UserProfile`. For example, a user can comment if the target post is public or if they are a follower, and this check is performed using the denormalized fields on the `Comment` document itself.\n\nThis extensive denormalization means that changes to a user's privacy settings or follower list will require batch updates to their associated posts and interaction documents. While this adds complexity to server-side data management (e.g., Cloud Functions triggers), it drastically simplifies and secures Firestore rules, making them easier to write, debug, and reason about, fulfilling the core design principles."
+    ]
   }
 }
