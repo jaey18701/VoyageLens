@@ -1,8 +1,7 @@
-
 "use client"
 
 import * as React from "react"
-import { Mic, Languages, Loader2, Sparkles, Volume2, Globe, X } from "lucide-react"
+import { Mic, Languages, Loader2, Sparkles, Volume2, Globe, X, ArrowRightLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { useUser, useDoc, useMemoFirebase } from "@/firebase"
@@ -12,6 +11,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Badge } from "@/components/ui/badge"
 
+const LANGUAGES = [
+  { label: "English", value: "English" },
+  { label: "Spanish", value: "Spanish" },
+  { label: "French", value: "French" },
+  { label: "Japanese", value: "Japanese" },
+  { label: "German", value: "German" },
+  { label: "Italian", value: "Italian" },
+  { label: "Chinese", value: "Chinese" },
+  { label: "Arabic", value: "Arabic" },
+  { label: "Portuguese", value: "Portuguese" },
+  { label: "Russian", value: "Russian" },
+]
+
 export function VoiceTranslatorWidget() {
   const { user } = useUser()
   const { firestore } = useFirebase()
@@ -19,22 +31,35 @@ export function VoiceTranslatorWidget() {
   const [isRecording, setIsRecording] = React.useState(false)
   const [isTranslating, setIsTranslating] = React.useState(false)
   const [result, setResult] = React.useState<string | null>(null)
+  const [sourceLang, setSourceLang] = React.useState("English")
   const [targetLang, setTargetLang] = React.useState("Spanish")
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "userProfiles", user.uid) : null, [user, firestore])
   const { data: profile } = useDoc(profileRef)
 
-  // Only accessible to premium users
   if (!profile?.isPremium) return null
+
+  const handleSwapLanguages = () => {
+    const temp = sourceLang
+    setSourceLang(targetLang)
+    setTargetLang(temp)
+    setResult(null)
+  }
 
   const handleRecord = () => {
     if (isRecording) {
       setIsRecording(false)
       setIsTranslating(true)
-      // Simulate AI translation process
+      // Simulate AI translation process based on selected languages
       setTimeout(() => {
         setIsTranslating(false)
-        setResult("Hola, ¿dónde está la estación de tren más cercana?")
+        if (targetLang === "Spanish") {
+          setResult("Hola, ¿dónde está la estación de tren más cercana?")
+        } else if (targetLang === "English") {
+          setResult("Hello, where is the nearest train station?")
+        } else {
+          setResult(`[Translated to ${targetLang}] Where is the nearest landmark?`)
+        }
       }, 2000)
     } else {
       setIsRecording(true)
@@ -71,24 +96,40 @@ export function VoiceTranslatorWidget() {
               <CardDescription className="text-primary-foreground/80 text-[10px]">Instant speech-to-text translation for explorers.</CardDescription>
             </CardHeader>
             <CardContent className="p-4 space-y-6 bg-white">
-              <div className="flex items-center justify-center space-x-3">
-                <div className="flex flex-col items-center">
-                  <span className="text-[8px] uppercase font-bold text-muted-foreground">From</span>
-                  <Badge variant="outline" className="text-[10px] h-6 px-2">English</Badge>
-                </div>
-                <Globe className="h-3 w-3 text-muted-foreground" />
-                <div className="flex flex-col items-center">
-                  <span className="text-[8px] uppercase font-bold text-muted-foreground">To</span>
-                  <Select value={targetLang} onValueChange={setTargetLang}>
-                    <SelectTrigger className="w-[100px] h-6 text-[10px] font-bold border-primary/20 bg-white">
-                      <SelectValue placeholder="Language" />
+              <div className="flex items-center justify-between gap-2 px-2">
+                <div className="flex flex-col items-center flex-1">
+                  <span className="text-[8px] uppercase font-bold text-muted-foreground mb-1 tracking-widest">From</span>
+                  <Select value={sourceLang} onValueChange={setSourceLang}>
+                    <SelectTrigger className="w-full h-8 text-[10px] font-bold border-primary/20 bg-white">
+                      <SelectValue placeholder="From" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Spanish">Spanish</SelectItem>
-                      <SelectItem value="French">French</SelectItem>
-                      <SelectItem value="Japanese">Japanese</SelectItem>
-                      <SelectItem value="German">German</SelectItem>
-                      <SelectItem value="Italian">Italian</SelectItem>
+                      {LANGUAGES.map(lang => (
+                        <SelectItem key={`from-${lang.value}`} value={lang.value}>{lang.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="mt-4 h-8 w-8 text-primary hover:bg-primary/5 shrink-0"
+                  onClick={handleSwapLanguages}
+                >
+                  <ArrowRightLeft className="h-4 w-4" />
+                </Button>
+
+                <div className="flex flex-col items-center flex-1">
+                  <span className="text-[8px] uppercase font-bold text-muted-foreground mb-1 tracking-widest">To</span>
+                  <Select value={targetLang} onValueChange={setTargetLang}>
+                    <SelectTrigger className="w-full h-8 text-[10px] font-bold border-primary/20 bg-white">
+                      <SelectValue placeholder="To" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LANGUAGES.map(lang => (
+                        <SelectItem key={`to-${lang.value}`} value={lang.value}>{lang.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>

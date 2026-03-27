@@ -4,12 +4,26 @@ import * as React from "react"
 import { Navbar } from "@/components/layout/Navbar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Mic, Languages, Loader2, Sparkles, Volume2, Globe } from "lucide-react"
+import { Mic, Languages, Loader2, Sparkles, Volume2, Globe, ArrowRightLeft } from "lucide-react"
 import { useUser, useDoc, useMemoFirebase } from "@/firebase"
 import { doc } from "firebase/firestore"
 import { useFirebase } from "@/firebase/provider"
 import Link from "next/link"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Badge } from "@/components/ui/badge"
+
+const LANGUAGES = [
+  { label: "English", value: "English" },
+  { label: "Spanish", value: "Spanish" },
+  { label: "French", value: "French" },
+  { label: "Japanese", value: "Japanese" },
+  { label: "German", value: "German" },
+  { label: "Italian", value: "Italian" },
+  { label: "Chinese", value: "Chinese" },
+  { label: "Arabic", value: "Arabic" },
+  { label: "Portuguese", value: "Portuguese" },
+  { label: "Russian", value: "Russian" },
+]
 
 export default function TranslatePage() {
   const { user } = useUser()
@@ -17,10 +31,18 @@ export default function TranslatePage() {
   const [isRecording, setIsRecording] = React.useState(false)
   const [isTranslating, setIsTranslating] = React.useState(false)
   const [result, setResult] = React.useState<string | null>(null)
+  const [sourceLang, setSourceLang] = React.useState("English")
   const [targetLang, setTargetLang] = React.useState("Spanish")
 
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "userProfiles", user.uid) : null, [user, firestore])
   const { data: profile } = useDoc(profileRef)
+
+  const handleSwapLanguages = () => {
+    const temp = sourceLang
+    setSourceLang(targetLang)
+    setTargetLang(temp)
+    setResult(null)
+  }
 
   const handleRecord = () => {
     if (isRecording) {
@@ -29,7 +51,13 @@ export default function TranslatePage() {
       // Simulate AI translation
       setTimeout(() => {
         setIsTranslating(false)
-        setResult("Hola, ¿dónde está la estación de tren más cercana?")
+        if (targetLang === "Spanish") {
+          setResult("Hola, ¿dónde está la estación de tren más cercana?")
+        } else if (targetLang === "English") {
+          setResult("Hello, where is the nearest train station?")
+        } else {
+          setResult(`[Translated to ${targetLang}] Hello, how can I help you today?`)
+        }
       }, 2000)
     } else {
       setIsRecording(true)
@@ -75,27 +103,43 @@ export default function TranslatePage() {
 
           <Card className="border-none shadow-xl">
             <CardHeader className="text-center pb-2">
-              <CardDescription>Select your target language and hold the mic to speak.</CardDescription>
+              <CardDescription>Select languages and hold the mic to speak.</CardDescription>
             </CardHeader>
             <CardContent className="p-8 space-y-12">
-              <div className="flex items-center justify-center space-x-4">
+              <div className="flex items-center justify-center gap-6">
                 <div className="flex flex-col items-center space-y-2">
                   <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">From</span>
-                  <Badge variant="outline" className="bg-white border-primary/20">English</Badge>
-                </div>
-                <Globe className="h-4 w-4 text-muted-foreground" />
-                <div className="flex flex-col items-center space-y-2">
-                  <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">To</span>
-                  <Select value={targetLang} onValueChange={setTargetLang}>
-                    <SelectTrigger className="w-[140px] h-8 text-xs font-bold border-primary/20 bg-white">
+                  <Select value={sourceLang} onValueChange={setSourceLang}>
+                    <SelectTrigger className="w-[140px] h-9 text-xs font-bold border-primary/20 bg-white">
                       <SelectValue placeholder="Language" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Spanish">Spanish</SelectItem>
-                      <SelectItem value="French">French</SelectItem>
-                      <SelectItem value="Japanese">Japanese</SelectItem>
-                      <SelectItem value="German">German</SelectItem>
-                      <SelectItem value="Italian">Italian</SelectItem>
+                      {LANGUAGES.map(lang => (
+                        <SelectItem key={`page-from-${lang.value}`} value={lang.value}>{lang.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="mt-6 rounded-full border-primary/20 hover:bg-primary/5"
+                  onClick={handleSwapLanguages}
+                >
+                  <ArrowRightLeft className="h-4 w-4 text-primary" />
+                </Button>
+
+                <div className="flex flex-col items-center space-y-2">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">To</span>
+                  <Select value={targetLang} onValueChange={setTargetLang}>
+                    <SelectTrigger className="w-[140px] h-9 text-xs font-bold border-primary/20 bg-white">
+                      <SelectValue placeholder="Language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LANGUAGES.map(lang => (
+                        <SelectItem key={`page-to-${lang.value}`} value={lang.value}>{lang.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -140,14 +184,6 @@ export default function TranslatePage() {
           </Card>
         </div>
       </main>
-    </div>
-  )
-}
-
-function Badge({ children, className, variant = "default" }: { children: React.ReactNode, className?: string, variant?: "default" | "outline" }) {
-  return (
-    <div className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${className}`}>
-      {children}
     </div>
   )
 }
