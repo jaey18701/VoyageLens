@@ -1,9 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { Compass, Home, PlusCircle, Search, User, Bell, MessageSquare, UserCheck, HelpCircle, Sparkles } from "lucide-react"
+import { Compass, Home, PlusCircle, UserCheck, HelpCircle, Bell, MessageSquare, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -27,7 +26,8 @@ export function Navbar() {
           <span className="text-2xl font-headline font-bold text-primary tracking-tight">VoyageLens</span>
         </Link>
 
-        <div className="hidden lg:flex items-center space-x-1 mx-4">
+        {/* Navigation Icons - Visible on tablet and desktop */}
+        <div className="hidden md:flex items-center space-x-1 mx-4">
           <Button variant="ghost" size="sm" asChild className="space-x-2">
             <Link href="/"><Home className="h-4 w-4" /> <span>Home</span></Link>
           </Button>

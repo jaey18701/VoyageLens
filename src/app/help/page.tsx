@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -7,7 +6,7 @@ import { SidebarNav } from "@/components/social/SidebarNav"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ShieldAlert, HelpCircle, Lightbulb, CheckCircle2 } from "lucide-react"
+import { ShieldAlert, HelpCircle, Lightbulb, CheckCircle2, HeartPulse } from "lucide-react"
 
 export default function HelpPage() {
   return (
@@ -27,15 +26,18 @@ export default function HelpPage() {
             </div>
 
             <Tabs defaultValue="faq" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-8">
+              <TabsList className="grid w-full grid-cols-4 mb-8">
                 <TabsTrigger value="faq" className="flex items-center">
-                  <HelpCircle className="h-4 w-4 mr-2" /> FAQ
+                  <HelpCircle className="h-4 w-4 mr-1 md:mr-2" /> <span className="hidden sm:inline">FAQ</span>
                 </TabsTrigger>
                 <TabsTrigger value="safety" className="flex items-center">
-                  <ShieldAlert className="h-4 w-4 mr-2" /> Safety
+                  <ShieldAlert className="h-4 w-4 mr-1 md:mr-2" /> <span className="hidden sm:inline">Safety</span>
+                </TabsTrigger>
+                <TabsTrigger value="health" className="flex items-center">
+                  <HeartPulse className="h-4 w-4 mr-1 md:mr-2" /> <span className="hidden sm:inline">Health</span>
                 </TabsTrigger>
                 <TabsTrigger value="tips" className="flex items-center">
-                  <Lightbulb className="h-4 w-4 mr-2" /> Travel Tips
+                  <Lightbulb className="h-4 w-4 mr-1 md:mr-2" /> <span className="hidden sm:inline">Tips</span>
                 </TabsTrigger>
               </TabsList>
 
@@ -67,6 +69,43 @@ export default function HelpPage() {
                     </Accordion>
                   </CardContent>
                 </Card>
+              </TabsContent>
+
+              <TabsContent value="health">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card className="border-none shadow-sm">
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center text-primary">
+                        <HeartPulse className="h-5 w-5 mr-2" />
+                        Travel Health Tips
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="flex space-x-3">
+                        <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                        <p className="text-sm">Check CDC recommendations for vaccinations at least 2 months before travel.</p>
+                      </div>
+                      <div className="flex space-x-3">
+                        <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                        <p className="text-sm">Carry a basic first-aid kit with bandages, antiseptic, and pain relievers.</p>
+                      </div>
+                      <div className="flex space-x-3">
+                        <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                        <p className="text-sm">Stay hydrated but stick to bottled water in regions with poor tap water quality.</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-none shadow-sm">
+                    <CardHeader>
+                      <CardTitle className="text-lg">Emergency Care</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <p className="text-sm text-muted-foreground">Always save the local emergency numbers (like 911 or 112) of your destination in your contacts.</p>
+                      <p className="text-sm text-muted-foreground">Ensure your travel insurance covers medical evacuations if you're visiting remote areas.</p>
+                    </CardContent>
+                  </Card>
+                </div>
               </TabsContent>
 
               <TabsContent value="safety">

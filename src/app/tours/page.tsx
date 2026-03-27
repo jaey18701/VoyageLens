@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Search, MapPin, Star, ShieldCheck, Languages, Calendar, MessageSquareQuote, UserPlus } from "lucide-react"
+import { Search, MapPin, Star, ShieldCheck, Languages, Calendar, MessageSquareQuote, UserPlus, Download, Map as MapIcon, WifiOff } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import Link from "next/link"
+import Image from "next/image"
 
 export default function ToursPage() {
   const guides = [
@@ -82,6 +83,39 @@ export default function ToursPage() {
                 </Link>
               </Button>
             </div>
+
+            {/* Offline Map Promo Card */}
+            <Card className="bg-primary text-primary-foreground overflow-hidden border-none shadow-lg">
+              <div className="flex flex-col md:flex-row items-center">
+                <div className="p-8 flex-1 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <MapIcon className="h-6 w-6" />
+                    <h2 className="text-2xl font-bold">Offline Adventure Maps</h2>
+                  </div>
+                  <p className="text-primary-foreground/80 max-w-md">
+                    Traveling to remote areas? Download our high-resolution maps to your device and never lose your way, even without network coverage.
+                  </p>
+                  <div className="flex items-center gap-4">
+                    <Button variant="secondary" className="font-bold">
+                      <Download className="h-4 w-4 mr-2" />
+                      Download Regional Map
+                    </Button>
+                    <div className="flex items-center text-xs opacity-70">
+                      <WifiOff className="h-4 w-4 mr-1" />
+                      Works 100% Offline
+                    </div>
+                  </div>
+                </div>
+                <div className="relative h-48 w-full md:w-64 md:h-full min-h-[200px]">
+                  <Image 
+                    src="https://picsum.photos/seed/map/400/300" 
+                    alt="Map Preview" 
+                    fill 
+                    className="object-cover opacity-50"
+                  />
+                </div>
+              </div>
+            </Card>
 
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
