@@ -1,7 +1,8 @@
+
 "use client"
 
 import * as React from "react"
-import { Image as ImageIcon, MapPin, Sparkles, X, Loader2 } from "lucide-react"
+import { ImageIcon, MapPin, Sparkles, X, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
@@ -10,17 +11,24 @@ import { Badge } from "@/components/ui/badge"
 import { aiCaptionDrafting } from "@/ai/flows/ai-caption-drafting-flow"
 import { aiTagSuggestions } from "@/ai/flows/ai-tag-suggestions"
 import { useToast } from "@/hooks/use-toast"
+import { useUser, useDoc, useMemoFirebase } from "@/firebase"
+import { doc, collection } from "firebase/firestore"
+import { useFirebase } from "@/firebase/provider"
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 
 export function CreatePost() {
+  const { user } = useUser()
+  const { firestore } = useFirebase()
   const [caption, setCaption] = React.useState("")
   const [location, setLocation] = React.useState("")
   const [tags, setTags] = React.useState<string[]>([])
   const [isAiLoading, setIsAiLoading] = React.useState(false)
+  const [isPosting, setIsPosting] = React.useState(false)
   const [photoPreview, setPhotoPreview] = React.useState<string | null>(null)
   const { toast } = useToast()
 
-  // Mock photo for AI testing purposes in demo
-  const mockPhotoDataUri = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkO..."
+  const profileRef = useMemoFirebase(() => user ? doc(firestore, "userProfiles", user.uid) : null, [user, firestore])
+  const { data: profile } = useDoc(profileRef)
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -41,25 +49,60 @@ export function CreatePost() {
 
     setIsAiLoading(true)
     try {
+      const photoUri = photoPreview || "https://picsum.photos/seed/placeholder/800/1000"
       const captionRes = await aiCaptionDrafting({
         location,
-        photoDataUri: photoPreview || mockPhotoDataUri
+        photoDataUri: photoUri
       })
       
       const tagsRes = await aiTagSuggestions({
         location,
         caption: captionRes.caption,
-        photoDataUri: photoPreview || mockPhotoDataUri
+        photoDataUri: photoUri
       })
 
       setCaption(captionRes.caption)
       setTags(tagsRes.suggestedTags)
+      toast({ title: "AI Assistant", description: "Suggestions generated!" })
     } catch (error) {
       console.error("AI Assistant Error:", error)
       toast({ variant: "destructive", title: "AI error", description: "Failed to generate AI suggestions." })
     } finally {
       setIsAiLoading(false)
     }
+  }
+
+  const handlePost = async () => {
+    if (!user || !profile) {
+      toast({ variant: "destructive", title: "Auth required", description: "Please sign in to post." })
+      return
+    }
+
+    setIsPosting(true)
+    const postsRef = collection(firestore, "userProfiles", user.uid, "posts")
+    
+    const postData = {
+      authorId: user.uid,
+      location,
+      caption,
+      imageUrl: photoPreview || `https://picsum.photos/seed/${Date.now()}/800/1000`,
+      likes: 0,
+      comments: 0,
+      rating: 5.0,
+      tags,
+      createdAt: new Date().toISOString(),
+      authorIsPrivate: profile.isPrivate || false,
+      authorFollowerIds: profile.followerUserIds || []
+    }
+
+    addDocumentNonBlocking(postsRef, postData)
+    
+    toast({ title: "Success", description: "Your adventure has been posted!" })
+    setCaption("")
+    setLocation("")
+    setTags([])
+    setPhotoPreview(null)
+    setIsPosting(false)
   }
 
   return (
@@ -89,7 +132,7 @@ export function CreatePost() {
             variant="secondary" 
             className="absolute bottom-2 right-2 space-x-2 text-xs h-8 shadow-sm"
             onClick={handleSuggestAi}
-            disabled={isAiLoading}
+            disabled={isAiLoading || isPosting}
           >
             {isAiLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
             <span>AI Assist</span>
@@ -128,7 +171,12 @@ export function CreatePost() {
               </div>
             </label>
           </div>
-          <Button className="bg-primary hover:bg-primary/90 min-w-[100px]" disabled={!caption || !location}>
+          <Button 
+            className="bg-primary hover:bg-primary/90 min-w-[100px]" 
+            disabled={!caption || !location || isPosting}
+            onClick={handlePost}
+          >
+            {isPosting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
             Post
           </Button>
         </div>

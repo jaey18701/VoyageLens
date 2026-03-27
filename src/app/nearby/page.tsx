@@ -29,14 +29,18 @@ export default function NearbyPage() {
 
   const { data: profile } = useDoc(profileRef)
 
-  // Query for other users who are also visible
+  // Fix: Explicitly filter by isPrivate: false to satisfy security rules for public listing
+  // Only query when profile is loaded and discovery is enabled
   const nearbyQuery = useMemoFirebase(() => {
+    if (!profile?.isNearbyVisible) return null;
+    
     return query(
       collection(firestore, "userProfiles"),
       where("isNearbyVisible", "==", true),
+      where("isPrivate", "==", false),
       limit(20)
     )
-  }, [firestore])
+  }, [firestore, profile?.isNearbyVisible])
 
   const { data: nearbyUsers, isLoading: isNearbyLoading } = useCollection(nearbyQuery)
 
@@ -146,7 +150,7 @@ export default function NearbyPage() {
                         <CardContent className="p-4 flex items-center space-x-4">
                           <Avatar className="h-14 w-14">
                             <AvatarImage src={nearbyUser.profilePictureUrl || `https://picsum.photos/seed/${nearbyUser.id}/200/200`} />
-                            <AvatarFallback>{nearbyUser.username[0]}</AvatarFallback>
+                            <AvatarFallback>{nearbyUser.username?.[0] || "U"}</AvatarFallback>
                           </Avatar>
                           <div className="flex-1">
                             <h3 className="font-bold">{nearbyUser.username}</h3>
@@ -162,7 +166,7 @@ export default function NearbyPage() {
                       </Card>
                     ))}
 
-                    {(!nearbyUsers || nearbyUsers.length <= 1) && !isNearbyLoading && (
+                    {(!nearbyUsers || nearbyUsers.length <= (user ? 1 : 0)) && !isNearbyLoading && (
                       <div className="text-center py-12 text-muted-foreground italic">
                         No other explorers found nearby yet. Be the first!
                       </div>
