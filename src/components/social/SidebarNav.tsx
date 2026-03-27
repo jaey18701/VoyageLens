@@ -1,7 +1,8 @@
+
 "use client"
 
 import Link from "next/link"
-import { Home, Compass, MessageSquare, Heart, Settings, LogOut, TrendingUp, Radar, UserCheck, HelpCircle, HeartPulse, Sparkles } from "lucide-react"
+import { Home, Compass, MessageSquare, Heart, Settings, LogOut, TrendingUp, Radar, UserCheck, HelpCircle, HeartPulse, Sparkles, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useUser, useDoc, useMemoFirebase } from "@/firebase"
 import { doc } from "firebase/firestore"
@@ -16,6 +17,7 @@ export function SidebarNav() {
 
   const navItems = [
     { icon: Home, label: "Home Feed", href: "/" },
+    { icon: Search, label: "Search", href: "/search" },
     { icon: Compass, label: "Explore", href: "/explore" },
     { icon: TrendingUp, label: "Trending", href: "/trending" },
     { icon: Radar, label: "Find Me", href: "/nearby" },
