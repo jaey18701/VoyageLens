@@ -10,14 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { doc, collection, query, where } from "firebase/firestore";
-import { Calendar, MapPin, Shield, User as UserIcon, Navigation, Radar, ShieldCheck, Sparkles, CreditCard, HeartPulse, Bookmark } from "lucide-react";
+import { Calendar, MapPin, Shield, User as UserIcon, Radar, ShieldCheck, Sparkles, CreditCard, HeartPulse, Bookmark, X } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { format } from "date-fns";
-import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useFirebase } from '@/firebase/provider';
 import { toast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { PostCard } from '@/components/social/PostCard';
+import Image from 'next/image';
 
 export default function ProfilePage() {
   const { user } = useUser();
@@ -77,6 +77,8 @@ export default function ProfilePage() {
             lastLocation: { latitude: pos.coords.latitude, longitude: pos.coords.longitude }
           }, { merge: true });
           toast({ title: "Nearby Mode Enabled", description: "Other users can now see you nearby." });
+        }, (err) => {
+          toast({ variant: "destructive", title: "Location Error", description: "Could not access your location." });
         });
       }
     } else {
@@ -264,8 +266,9 @@ export default function ProfilePage() {
                         <Button 
                           variant="ghost" 
                           size="icon" 
-                          className="h-8 w-8 text-destructive"
+                          className="h-8 w-8 text-destructive hover:bg-destructive/10"
                           onClick={() => {
+                            if (!user) return;
                             const ref = doc(firestore, "userProfiles", user.uid, "bookmarks", item.id);
                             deleteDocumentNonBlocking(ref);
                             toast({ title: "Removed", description: "Trip removed from saved list." });
@@ -277,7 +280,7 @@ export default function ProfilePage() {
                     </Card>
                   ))
                 ) : (
-                  <div className="col-span-2 py-12 text-center space-y-3">
+                  <div className="col-span-full py-12 text-center space-y-3">
                     <Bookmark className="h-12 w-12 text-muted mx-auto opacity-20" />
                     <p className="text-muted-foreground text-sm">No saved trips yet. Explore and bookmark adventures!</p>
                   </div>
@@ -292,7 +295,7 @@ export default function ProfilePage() {
                     <UserCard key={item.id} profile={item} />
                   ))
                 ) : (
-                  <p className="text-muted-foreground text-center py-12 col-span-2">Not following anyone yet.</p>
+                  <p className="text-muted-foreground text-center py-12 col-span-full">Not following anyone yet.</p>
                 )}
               </div>
             </TabsContent>
@@ -304,7 +307,7 @@ export default function ProfilePage() {
                     <UserCard key={item.id} profile={item} />
                   ))
                 ) : (
-                  <p className="text-muted-foreground text-center py-12 col-span-2">No followers yet.</p>
+                  <p className="text-muted-foreground text-center py-12 col-span-full">No followers yet.</p>
                 )}
               </div>
             </TabsContent>
@@ -320,21 +323,15 @@ function UserCard({ profile }: { profile: any }) {
     <Card className="flex items-center p-4 space-x-4">
       <Avatar className="h-12 w-12 border">
         <AvatarImage src={profile.profilePictureUrl || `https://picsum.photos/seed/${profile.id}/100/100`} />
-        <AvatarFallback>{profile.username?.[0]}</AvatarFallback>
+        <AvatarFallback>{profile.username?.[0] || 'U'}</AvatarFallback>
       </Avatar>
-      <div className="flex-1">
-        <h4 className="font-bold text-sm">{profile.username}</h4>
-        <p className="text-xs text-muted-foreground truncate max-w-[150px]">{profile.bio || "No bio available."}</p>
+      <div className="flex-1 overflow-hidden">
+        <h4 className="font-bold text-sm truncate">{profile.username}</h4>
+        <p className="text-xs text-muted-foreground truncate">{profile.bio || "No bio available."}</p>
       </div>
       <Button variant="outline" size="sm" asChild>
         <Link href={`/profile/${profile.id}`}>View</Link>
       </Button>
     </Card>
-  )
-}
-
-function X({ className }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
   )
 }

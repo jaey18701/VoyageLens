@@ -33,6 +33,18 @@ export function CreatePost() {
   const profileRef = useMemoFirebase(() => user ? doc(firestore, "userProfiles", user.uid) : null, [user, firestore])
   const { data: profile } = useDoc(profileRef)
 
+  // Suggest currency based on location
+  React.useEffect(() => {
+    if (profile?.accountCreationLocation && !costEstimate) {
+      const loc = profile.accountCreationLocation.toLowerCase();
+      if (loc.includes('nigeria')) setCostEstimate('₦');
+      else if (loc.includes('south africa')) setCostEstimate('R');
+      else if (loc.includes('usa')) setCostEstimate('$');
+      else if (loc.includes('europe')) setCostEstimate('€');
+      else if (loc.includes('uk') || loc.includes('britain')) setCostEstimate('£');
+    }
+  }, [profile?.accountCreationLocation]);
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
@@ -115,7 +127,7 @@ export function CreatePost() {
   }
 
   return (
-    <Card className="border-none shadow-sm mb-6 bg-white">
+    <Card className="border-none shadow-sm mb-6 bg-white text-foreground">
       <CardContent className="p-4 space-y-4">
         <div className="flex items-center space-x-3">
           <div className="relative flex-1">
@@ -155,7 +167,7 @@ export function CreatePost() {
             <div className="relative">
               <Wallet className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
               <Input 
-                placeholder="e.g. ₦50k" 
+                placeholder="e.g. 50,000" 
                 className="pl-8 h-9 text-xs bg-muted/30 border-none"
                 value={costEstimate}
                 onChange={(e) => setCostEstimate(e.target.value)}
