@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview An AI agent that suggests tourist locations based on user mood and activities.
+ * @fileOverview A conversational AI travel planner.
  *
- * - aiLocationRecommendation - A function that handles the recommendation process.
+ * - aiLocationRecommendation - A function that handles the conversational recommendation process.
  * - AiLocationInput - The input type for the function.
  * - AiLocationOutput - The return type for the function.
  */
@@ -11,8 +11,7 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const AiLocationInputSchema = z.object({
-  mood: z.string().describe('The user\'s current mood (e.g., adventurous, relaxed, curious).'),
-  activityType: z.string().describe('The type of activity the user is looking for (e.g., hiking, dining, history, nightlife).'),
+  query: z.string().describe('The user\'s conversational request (e.g., "I\'m in Abuja, 2 days, budget ₦50k, what can I do?")'),
 });
 export type AiLocationInput = z.infer<typeof AiLocationInputSchema>;
 
@@ -20,11 +19,14 @@ const AttractionSchema = z.object({
   name: z.string(),
   city: z.string(),
   country: z.string(),
-  reason: z.string().describe('Why this location fits the user\'s mood and activity.'),
+  reason: z.string().describe('Why this location fits the user\'s specific request.'),
+  estimatedCost: z.string().describe('Estimated cost for this activity in the user\'s requested currency or local currency.'),
+  duration: z.string().describe('Suggested duration for this activity.'),
 });
 
 const AiLocationOutputSchema = z.object({
   recommendations: z.array(AttractionSchema).describe('A list of suggested tourist attractions.'),
+  conversationalResponse: z.string().describe('A friendly, helpful response wrapping the suggestions.'),
 });
 export type AiLocationOutput = z.infer<typeof AiLocationOutputSchema>;
 
@@ -36,12 +38,15 @@ const prompt = ai.definePrompt({
   name: 'aiLocationRecommendationPrompt',
   input: { schema: AiLocationInputSchema },
   output: { schema: AiLocationOutputSchema },
-  prompt: `You are a travel expert. Based on the user's mood and desired activity, suggest 3-5 specific tourist attractions worldwide.
+  prompt: `You are an expert conversational travel guide. A user has a specific travel request.
   
-  User Mood: {{{mood}}}
-  Activity Interest: {{{activityType}}}
+  User Request: {{{query}}}
   
-  For each recommendation, provide the name, city, country, and a brief explanation of why it fits their current state.`,
+  Based on their location, budget, and duration mentioned in the query, suggest 3-5 specific activities or attractions. 
+  If they don't provide a location, ask for one in your conversational response, but still provide general top-tier global suggestions if possible.
+  If they provide a currency (like ₦, $, €), use that for cost estimates.
+  
+  Provide a friendly summary in 'conversationalResponse' and detailed structured data in 'recommendations'.`,
 });
 
 const aiLocationRecommendationFlow = ai.defineFlow(

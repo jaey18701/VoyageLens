@@ -10,13 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { doc, collection, query, where } from "firebase/firestore";
-import { Calendar, MapPin, Shield, User as UserIcon, Navigation, Radar, ShieldCheck, Sparkles, CreditCard, HeartPulse } from "lucide-react";
+import { Calendar, MapPin, Shield, User as UserIcon, Navigation, Radar, ShieldCheck, Sparkles, CreditCard, HeartPulse, Bookmark } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { format } from "date-fns";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useFirebase } from '@/firebase/provider';
 import { toast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { PostCard } from '@/components/social/PostCard';
 
 export default function ProfilePage() {
   const { user } = useUser();
@@ -40,8 +41,14 @@ export default function ProfilePage() {
     return query(collection(firestore, "userProfiles"), where("id", "in", profile.followerUserIds));
   }, [profile?.followerUserIds, firestore]);
 
+  const bookmarksQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, "userProfiles", user.uid, "bookmarks");
+  }, [user, firestore]);
+
   const { data: followingList } = useCollection(followingQuery);
   const { data: followersList } = useCollection(followersQuery);
+  const { data: bookmarksList } = useCollection(bookmarksQuery);
 
   const handleToggleSetting = (field: string, value: boolean) => {
     if (!profileRef || !user) return;
@@ -144,6 +151,10 @@ export default function ProfilePage() {
           <Tabs defaultValue="settings" className="w-full">
             <TabsList className="w-full justify-start border-b rounded-none h-12 bg-transparent p-0 space-x-8 overflow-x-auto">
               <TabsTrigger value="settings" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent shadow-none">Settings</TabsTrigger>
+              <TabsTrigger value="saved" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent shadow-none flex items-center">
+                <Bookmark className="h-4 w-4 mr-2" />
+                Saved Trips ({bookmarksList?.length || 0})
+              </TabsTrigger>
               <TabsTrigger value="following" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent shadow-none">Following ({profile?.followedUserIds?.length || 0})</TabsTrigger>
               <TabsTrigger value="followers" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent shadow-none">Followers ({profile?.followerUserIds?.length || 0})</TabsTrigger>
             </TabsList>
@@ -232,6 +243,48 @@ export default function ProfilePage() {
               </div>
             </TabsContent>
 
+            <TabsContent value="saved" className="pt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {bookmarksList && bookmarksList.length > 0 ? (
+                  bookmarksList.map(item => (
+                    <Card key={item.id} className="overflow-hidden group hover:shadow-md transition-shadow">
+                      <div className="relative aspect-video">
+                        <Image src={item.imageUrl} alt={item.location} fill className="object-cover" />
+                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button size="sm" variant="secondary" asChild>
+                            <Link href="/">View on Feed</Link>
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="p-4 flex items-center justify-between">
+                        <div>
+                          <h4 className="font-bold text-sm">{item.location}</h4>
+                          <p className="text-[10px] text-muted-foreground">Saved by @{item.user?.handle}</p>
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 text-destructive"
+                          onClick={() => {
+                            const ref = doc(firestore, "userProfiles", user.uid, "bookmarks", item.id);
+                            deleteDocumentNonBlocking(ref);
+                            toast({ title: "Removed", description: "Trip removed from saved list." });
+                          }}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </Card>
+                  ))
+                ) : (
+                  <div className="col-span-2 py-12 text-center space-y-3">
+                    <Bookmark className="h-12 w-12 text-muted mx-auto opacity-20" />
+                    <p className="text-muted-foreground text-sm">No saved trips yet. Explore and bookmark adventures!</p>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+
             <TabsContent value="following" className="pt-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {followingList && followingList.length > 0 ? (
@@ -277,5 +330,11 @@ function UserCard({ profile }: { profile: any }) {
         <Link href={`/profile/${profile.id}`}>View</Link>
       </Button>
     </Card>
+  )
+}
+
+function X({ className }: { className?: string }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
   )
 }

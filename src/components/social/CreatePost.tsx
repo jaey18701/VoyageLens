@@ -1,8 +1,7 @@
-
 "use client"
 
 import * as React from "react"
-import { ImageIcon, MapPin, Sparkles, X, Loader2 } from "lucide-react"
+import { ImageIcon, MapPin, Sparkles, X, Loader2, Wallet, Navigation, CalendarDays } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
@@ -15,12 +14,16 @@ import { useUser, useDoc, useMemoFirebase } from "@/firebase"
 import { doc, collection } from "firebase/firestore"
 import { useFirebase } from "@/firebase/provider"
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+import { Label } from "@/components/ui/label"
 
 export function CreatePost() {
   const { user } = useUser()
   const { firestore } = useFirebase()
   const [caption, setCaption] = React.useState("")
   const [location, setLocation] = React.useState("")
+  const [costEstimate, setCostEstimate] = React.useState("")
+  const [directions, setDirections] = React.useState("")
+  const [bestTimeToVisit, setBestTimeToVisit] = React.useState("")
   const [tags, setTags] = React.useState<string[]>([])
   const [isAiLoading, setIsAiLoading] = React.useState(false)
   const [isPosting, setIsPosting] = React.useState(false)
@@ -85,6 +88,9 @@ export function CreatePost() {
       authorId: user.uid,
       location,
       caption,
+      costEstimate,
+      directions,
+      bestTimeToVisit,
       imageUrl: photoPreview || `https://picsum.photos/seed/${Date.now()}/800/1000`,
       likes: 0,
       comments: 0,
@@ -100,6 +106,9 @@ export function CreatePost() {
     toast({ title: "Success", description: "Your adventure has been posted!" })
     setCaption("")
     setLocation("")
+    setCostEstimate("")
+    setDirections("")
+    setBestTimeToVisit("")
     setTags([])
     setPhotoPreview(null)
     setIsPosting(false)
@@ -137,6 +146,46 @@ export function CreatePost() {
             {isAiLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
             <span>AI Assist</span>
           </Button>
+        </div>
+
+        {/* Travel Details Form */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="space-y-1">
+            <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Cost Estimate</Label>
+            <div className="relative">
+              <Wallet className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+              <Input 
+                placeholder="e.g. ₦50k" 
+                className="pl-8 h-9 text-xs bg-muted/30 border-none"
+                value={costEstimate}
+                onChange={(e) => setCostEstimate(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Directions</Label>
+            <div className="relative">
+              <Navigation className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+              <Input 
+                placeholder="e.g. 30min Drive" 
+                className="pl-8 h-9 text-xs bg-muted/30 border-none"
+                value={directions}
+                onChange={(e) => setDirections(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Best Time</Label>
+            <div className="relative">
+              <CalendarDays className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+              <Input 
+                placeholder="e.g. Nov - Feb" 
+                className="pl-8 h-9 text-xs bg-muted/30 border-none"
+                value={bestTimeToVisit}
+                onChange={(e) => setBestTimeToVisit(e.target.value)}
+              />
+            </div>
+          </div>
         </div>
 
         {tags.length > 0 && (
@@ -177,7 +226,7 @@ export function CreatePost() {
             onClick={handlePost}
           >
             {isPosting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-            Post
+            Post Adventure
           </Button>
         </div>
       </CardContent>
