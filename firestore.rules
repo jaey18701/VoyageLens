@@ -3,59 +3,29 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * VoyageLens Security Rules Philosophy
-     * 
-     * Core Philosophy:
-     * This ruleset implements a hybrid privacy model. User data is strictly protected by ownership for modifications, 
-     * while visibility (reads) is controlled via a social graph (followers) and privacy flags. 
-     * 
-     * Data Structure:
-     * - User profiles are root-level documents.
-     * - Content (Posts) and Interactions (Likes, Comments, Ratings) are organized in a hierarchical 
-     *   structure under the author: /userProfiles/{authorId}/posts/{postId}/...
-     * 
-     * Key Security Decisions:
-     * 1. Authorization Independence: To ensure high performance and prevent expensive 'get()' calls, 
-     *    authorization data (like 'isPrivate' and 'followerUserIds') is denormalized onto Post and 
-     *    Interaction documents.
-     * 2. Strict Ownership: Write operations (create, update, delete) always require the 'request.auth.uid' 
-     *    to match the owner/author field of the document.
-     * 3. Prototyping Flexibility: While authorization is strictly enforced, the rules do not 
-     *    validate data types or full schemas, allowing for rapid front-end iteration.
-     * 4. Public Collections: Global reference data like 'TouristAttraction' is set to public-read, 
-     *    restricted-write.
+     * VoyageLens Security Rules
      */
 
     // --- Helper Functions ---
 
-    /** @description Checks if the user is authenticated. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** @description Checks if the authenticated user matches the provided ID. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Checks if the document exists and the user is the owner. */
     function isExistingOwner(userId) {
       return resource != null && isOwner(userId);
     }
 
-    /** 
-     * @description Determines if a user can read content based on visibility settings.
-     * Relies on denormalized fields 'isPrivate' (or 'authorIsPrivate') and 'followerUserIds'.
-     */
     function canReadContent(data, ownerId) {
       return data.isPrivate == false || 
              (isSignedIn() && (request.auth.uid in data.followerUserIds)) || 
              isOwner(ownerId);
     }
 
-    /** 
-     * @description Specialized read check for posts/interactions using denormalized author fields.
-     */
     function canReadPost(data, authorId) {
       return data.authorIsPrivate == false || 
              (isSignedIn() && (request.auth.uid in data.authorFollowerIds)) || 
@@ -64,13 +34,6 @@ service cloud.firestore {
 
     // --- Collection Rules ---
 
-    /**
-     * @description Manages user profiles. Users own their documents. Visibility depends on privacy settings.
-     * @path /userProfiles/{userId}
-     * @allow get: if the profile is public or the requester is a follower or the owner.
-     * @deny create: if the auth UID does not match the document ID.
-     * @principle Self-creation and ownership-based writes with visibility-based reads.
-     */
     match /userProfiles/{userId} {
       allow get: if canReadContent(resource.data, userId);
       allow list: if canReadContent(resource.data, userId);
@@ -79,77 +42,45 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
 
       /**
-       * @description User-generated posts. Access is governed by denormalized author privacy settings.
-       * @path /userProfiles/{authorId}/posts/{postId}
-       * @allow create: if the authenticated user is the authorId.
-       * @deny update: if trying to change the authorId of the post.
-       * @principle Authorization Independence via denormalization of author privacy status.
+       * @description User bookmarks. Strictly owned by the user.
        */
+      match /bookmarks/{bookmarkId} {
+        allow read, write: if isOwner(userId);
+      }
+
       match /posts/{postId} {
-        // The `authorId` for posts in this subcollection is represented by the parent `{userId}`.
         allow get: if canReadPost(resource.data, userId);
         allow list: if canReadPost(resource.data, userId);
         allow create: if isOwner(userId) && request.resource.data.authorId == userId;
         allow update: if isExistingOwner(userId) && request.resource.data.authorId == resource.data.authorId;
         allow delete: if isExistingOwner(userId);
 
-        /**
-         * @description Post Likes. Owned by the user who liked the post.
-         * @path /userProfiles/{authorId}/posts/{postId}/likes/{likeId}
-         * @allow create: if userId matches auth UID.
-         * @principle Relational integrity and ownership.
-         */
         match /likes/{likeId} {
-          // The `authorId` for posts (and thus likes) in this subcollection is represented by the parent `{userId}`.
           allow get: if canReadPost(resource.data, userId);
           allow list: if canReadPost(resource.data, userId);
           allow create: if isOwner(request.resource.data.userId);
-          allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
-          allow delete: if isExistingOwner(resource.data.userId);
+          allow update, delete: if isExistingOwner(resource.data.userId);
         }
 
-        /**
-         * @description Post Comments. Owned by the commenter.
-         * @path /userProfiles/{authorId}/posts/{postId}/comments/{commentId}
-         * @allow list: if the parent post is accessible to the user.
-         * @principle Subcollection access restricted by parent document privacy context.
-         */
         match /comments/{commentId} {
-          // The `authorId` for posts (and thus comments) in this subcollection is represented by the parent `{userId}`.
           allow get: if canReadPost(resource.data, userId);
           allow list: if canReadPost(resource.data, userId);
           allow create: if isOwner(request.resource.data.userId);
-          allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
-          allow delete: if isExistingOwner(resource.data.userId);
+          allow update, delete: if isExistingOwner(resource.data.userId);
         }
 
-        /**
-         * @description Post Ratings. Owned by the rater.
-         * @path /userProfiles/{authorId}/posts/{postId}/ratings/{ratingId}
-         * @allow delete: if the rater is the authenticated user.
-         * @principle Strict ownership for interaction data.
-         */
         match /ratings/{ratingId} {
-          // The `authorId` for posts (and thus ratings) in this subcollection is represented by the parent `{userId}`.
           allow get: if canReadPost(resource.data, userId);
           allow list: if canReadPost(resource.data, userId);
           allow create: if isOwner(request.resource.data.userId);
-          allow update: if isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
-          allow delete: if isExistingOwner(resource.data.userId);
+          allow update, delete: if isExistingOwner(resource.data.userId);
         }
       }
     }
 
-    /**
-     * @description Global collection of tourist attractions.
-     * @path /touristAttractions/{attractionId}
-     * @allow get, list: if true (publicly readable).
-     * @deny create, update, delete: for all users (Admin only, not defined in prototyping IR).
-     * @principle Homogeneous public access for reference data.
-     */
     match /touristAttractions/{attractionId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // Admin functionality reserved for backend/future roles.
+      allow create, update, delete: if false;
     }
   }
 }
